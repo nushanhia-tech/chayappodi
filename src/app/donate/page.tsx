@@ -383,7 +383,7 @@ export default function DonatePage() {
   }
 
   return (
-    <div className="mx-auto max-w-xl px-3 py-5 sm:px-6 sm:py-8">
+    <div className="mx-auto max-w-xl lg:max-w-3xl px-3 py-5 sm:px-6 sm:py-8">
       {/* MAIN CREAM CARD MATCHING THE MOCKUP */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}

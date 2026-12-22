@@ -128,108 +128,229 @@ export default function HomePage() {
           </Link>
         </div>
 
-        {/* Center Poster Content */}
-        <div className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center py-4 text-center">
-          {/* Top wavy lines */}
-          <motion.div
-            initial={{ opacity: 0, scaleX: 0.7 }}
-            animate={{ opacity: 1, scaleX: 1 }}
-            transition={{ duration: 0.5 }}
-            className="mb-8"
-          >
-            <WavyDivider />
-          </motion.div>
-
-          {/* Malayalam Tagline */}
-          <motion.div
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="font-malayalam text-sm font-semibold leading-relaxed text-[#4A5D23] sm:text-base"
-          >
-            <p>പ്രഭാതങ്ങൾക്ക് ഉണർവേകാൻ..</p>
-            <p>നൂറുൽ ഹിദായക്ക് കരുത്തേകാൻ...</p>
-          </motion.div>
-
-          {/* Main Slanted Chayappodi Challenge 3.0 Badge */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.18 }}
-            className="relative mt-9 mb-10"
-          >
-            <span className="font-malayalam block text-xl font-extrabold text-[#3E4F1E] sm:text-2xl">
-              നൂറുൽ ഹിദായ
-            </span>
-
-            <div className="relative mt-2 inline-block rounded-2xl bg-[#5C732F] px-7 py-4 text-white shadow-xl shadow-[#5C732F]/25 -rotate-1 sm:px-9 sm:py-5">
-              {/* Coral Red 3.0 Pill */}
-              <span className="absolute -top-3.5 -right-2.5 rounded-full bg-[#E05A47] px-3 py-0.5 font-heading text-sm font-extrabold text-white shadow-md rotate-6">
-                3.0
-              </span>
-              {/* Tiny golden sparkle */}
-              <span className="absolute right-2 bottom-2 text-xs text-[#F2C94C]">
-                ✦
-              </span>
-
-              <h1 className="font-malayalam text-3xl font-extrabold tracking-tight leading-tight sm:text-4xl">
-                <span className="block text-[#F2C94C]">ചായപ്പൊടി</span>
-                <span className="block text-white">ചലഞ്ച്</span>
-              </h1>
-            </div>
-          </motion.div>
-
-          {/* Primary Pill CTA Button: പങ്കെടുക്കൂ.... */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.28 }}
-          >
-            <Link href="/donate">
+        {/* Center Poster Content (Phone: single-column poster, Desktop: wide 2-column layout) */}
+        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center py-6 lg:py-10">
+          <div className="grid w-full grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+            {/* Left / Main Poster Column */}
+            <div className="flex flex-col items-center text-center lg:col-span-7 lg:items-start lg:text-left">
+              {/* Top wavy lines */}
               <motion.div
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.96 }}
-                className="relative inline-flex items-center justify-center rounded-full bg-[#5C732F] px-10 py-3.5 font-malayalam text-lg font-extrabold text-white shadow-lg shadow-[#5C732F]/30 hover:bg-[#4A5D23] transition"
+                initial={{ opacity: 0, scaleX: 0.7 }}
+                animate={{ opacity: 1, scaleX: 1 }}
+                transition={{ duration: 0.5 }}
+                className="mb-6 lg:mb-5"
               >
-                <motion.span
-                  animate={{ scale: [1, 1.08, 1], opacity: [0.4, 0, 0.4] }}
-                  transition={{ duration: 2.2, repeat: Infinity }}
-                  className="absolute inset-0 rounded-full border-2 border-[#E8B838]"
-                />
-                <span>പങ്കെടുക്കൂ....</span>
+                <WavyDivider />
               </motion.div>
-            </Link>
-          </motion.div>
 
-          {/* Academy Crest & Name */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.36 }}
-            className="mt-8 flex items-center justify-center gap-2.5"
-          >
-            <div className="flex h-8 w-8 items-center justify-center rounded-full border border-[#5C732F]/40 bg-white/80 text-[#5C732F] shadow-sm">
-              <Coffee className="h-4 w-4" />
-            </div>
-            <div className="text-left">
-              <p className="font-heading text-[10px] font-extrabold uppercase tracking-wider text-[#3E4F1E]">
-                Noorul Hidaya Islamic Academy, Pattambi
-              </p>
-              <p className="text-[10px] font-semibold text-[#5C732F]">
-                Chayappodi Donation Programme
-              </p>
-            </div>
-          </motion.div>
+              {/* Malayalam Tagline */}
+              <motion.div
+                initial={{ opacity: 0, y: -12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.1 }}
+                className="font-malayalam text-sm font-semibold leading-relaxed text-[#4A5D23] sm:text-base lg:text-lg"
+              >
+                <p>പ്രഭാതങ്ങൾക്ക് ഉണർവേകാൻ..</p>
+                <p>നൂറുൽ ഹിദായക്ക് കരുത്തേകാൻ...</p>
+              </motion.div>
 
-          {/* Bottom wavy lines */}
-          <motion.div
-            initial={{ opacity: 0, scaleX: 0.7 }}
-            animate={{ opacity: 1, scaleX: 1 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-            className="mt-8"
-          >
-            <WavyDivider />
-          </motion.div>
+              {/* Main Slanted Chayappodi Challenge 3.0 Badge */}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.6, delay: 0.18 }}
+                className="relative mt-7 mb-8 lg:mt-6 lg:mb-8"
+              >
+                <span className="font-malayalam block text-xl font-extrabold text-[#3E4F1E] sm:text-2xl lg:text-3xl">
+                  നൂറുൽ ഹിദായ
+                </span>
+
+                <div className="relative mt-2 inline-block rounded-2xl bg-[#5C732F] px-7 py-4 text-white shadow-xl shadow-[#5C732F]/25 -rotate-1 sm:px-10 sm:py-5 lg:px-12 lg:py-6">
+                  {/* Coral Red 3.0 Pill */}
+                  <span className="absolute -top-3.5 -right-2.5 rounded-full bg-[#E05A47] px-3 py-0.5 font-heading text-sm font-extrabold text-white shadow-md rotate-6 lg:px-4 lg:py-1 lg:text-base">
+                    3.0
+                  </span>
+                  {/* Tiny golden sparkle */}
+                  <span className="absolute right-2.5 bottom-2 text-xs text-[#F2C94C] lg:text-sm">
+                    ✦
+                  </span>
+
+                  <h1 className="font-malayalam text-3xl font-extrabold tracking-tight leading-tight sm:text-4xl lg:text-5xl">
+                    <span className="block text-[#F2C94C]">ചായപ്പൊടി</span>
+                    <span className="block text-white">ചലഞ്ച്</span>
+                  </h1>
+                </div>
+              </motion.div>
+
+              {/* Primary Pill CTA Button + Desktop Track Button */}
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.28 }}
+                className="flex flex-wrap items-center justify-center gap-3 lg:justify-start"
+              >
+                <Link href="/donate">
+                  <motion.div
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.96 }}
+                    className="relative inline-flex items-center justify-center gap-2 rounded-full bg-[#5C732F] px-10 py-3.5 font-malayalam text-lg font-extrabold text-white shadow-lg shadow-[#5C732F]/30 hover:bg-[#4A5D23] transition lg:px-11 lg:py-4"
+                  >
+                    <motion.span
+                      animate={{ scale: [1, 1.08, 1], opacity: [0.4, 0, 0.4] }}
+                      transition={{ duration: 2.2, repeat: Infinity }}
+                      className="absolute inset-0 rounded-full border-2 border-[#E8B838]"
+                    />
+                    <span>പങ്കെടുക്കൂ....</span>
+                    <ArrowRight className="hidden h-5 w-5 text-[#F2C94C] lg:inline" />
+                  </motion.div>
+                </Link>
+
+                <Link
+                  href="/track"
+                  className="hidden lg:inline-flex items-center gap-2 rounded-full border-2 border-[#5C732F]/35 bg-white/90 px-6 py-3.5 font-heading text-sm font-bold text-[#3E4F1E] shadow-sm hover:border-[#5C732F] hover:bg-white transition"
+                >
+                  <PackageSearch className="h-4 w-4 text-[#5C732F]" />
+                  Track Order
+                </Link>
+              </motion.div>
+
+              {/* Academy Crest & Name */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.6, delay: 0.36 }}
+                className="mt-8 flex items-center justify-center gap-2.5 lg:justify-start"
+              >
+                <div className="flex h-9 w-9 items-center justify-center rounded-full border border-[#5C732F]/40 bg-white/85 text-[#5C732F] shadow-sm">
+                  <Coffee className="h-4 w-4" />
+                </div>
+                <div className="text-left">
+                  <p className="font-heading text-[10px] font-extrabold uppercase tracking-wider text-[#3E4F1E] sm:text-xs">
+                    Noorul Hidaya Islamic Academy, Pattambi
+                  </p>
+                  <p className="text-[10px] font-semibold text-[#5C732F] sm:text-xs">
+                    Chayappodi Donation Programme
+                  </p>
+                </div>
+              </motion.div>
+
+              {/* Bottom wavy lines (visible on mobile poster) */}
+              <motion.div
+                initial={{ opacity: 0, scaleX: 0.7 }}
+                animate={{ opacity: 1, scaleX: 1 }}
+                transition={{ duration: 0.5, delay: 0.4 }}
+                className="mt-7 lg:hidden"
+              >
+                <WavyDivider />
+              </motion.div>
+            </div>
+
+            {/* Right Desktop Column: Live Impact + Top 3 Leaderboard Card */}
+            <motion.div
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6, delay: 0.25 }}
+              className="hidden lg:block lg:col-span-5"
+            >
+              <div className="rounded-[28px] border border-[#5C732F]/25 bg-white/95 p-6 shadow-2xl shadow-[#5C732F]/10 backdrop-blur-md">
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="rounded-2xl bg-[#FBF9EC] p-4 border border-[#5C732F]/15">
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase text-[#5C732F]">
+                      <Coffee className="h-4 w-4" /> Total Donated
+                    </div>
+                    <p className="mt-1.5 font-heading text-2xl font-extrabold text-[#3E4F1E]">
+                      {loading ? (
+                        "—"
+                      ) : (
+                        <AnimatedCounter
+                          value={stats.totalKgDonated}
+                          decimals={stats.totalKgDonated % 1 !== 0 ? 1 : 0}
+                          suffix=" kg"
+                        />
+                      )}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl bg-[#FBF9EC] p-4 border border-[#5C732F]/15">
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase text-[#5C732F]">
+                      <Users className="h-4 w-4 text-[#E8B838]" /> Contributors
+                    </div>
+                    <p className="mt-1.5 font-heading text-2xl font-extrabold text-[#3E4F1E]">
+                      {loading ? (
+                        "—"
+                      ) : (
+                        <AnimatedCounter value={stats.totalContributors} />
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-5 border-t border-slate-100 pt-4">
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#3E4F1E]">
+                      <Crown className="h-4 w-4 text-[#E8B838]" />
+                      Top 3 Contributors
+                    </span>
+                    <a
+                      href="#leaderboard"
+                      className="text-xs font-bold text-[#5C732F] hover:underline"
+                    >
+                      View All Ranks →
+                    </a>
+                  </div>
+
+                  <div className="mt-3 space-y-2.5">
+                    {topThree.length === 0 ? (
+                      <p className="py-4 text-center text-xs text-slate-400">
+                        Be the first to contribute!
+                      </p>
+                    ) : (
+                      topThree.map((donor, idx) => (
+                        <div
+                          key={`${donor.name}-hero-${idx}`}
+                          className={`flex items-center justify-between rounded-2xl px-4 py-3 ${
+                            idx === 0
+                              ? "bg-[#5C732F] text-white"
+                              : "bg-[#FBF9EC] text-[#3E4F1E] border border-[#5C732F]/15"
+                          }`}
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <span
+                              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold ${
+                                idx === 0
+                                  ? "bg-[#E8B838] text-[#2D3B14]"
+                                  : "bg-[#5C732F]/15 text-[#3E4F1E]"
+                              }`}
+                            >
+                              #{idx + 1}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate font-heading text-sm font-bold">
+                                {donor.name}
+                              </p>
+                              <p
+                                className={`truncate text-[11px] ${
+                                  idx === 0 ? "text-[#F3EED6]/80" : "text-slate-500"
+                                }`}
+                              >
+                                {donor.place}
+                              </p>
+                            </div>
+                          </div>
+                          <span
+                            className={`font-heading text-base font-extrabold shrink-0 ${
+                              idx === 0 ? "text-[#F2C94C]" : "text-[#5C732F]"
+                            }`}
+                          >
+                            {donor.totalKg} kg
+                          </span>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
         </div>
 
         {/* Subtle scroll cue to view live stats & leaderboard */}
@@ -287,7 +408,7 @@ export default function HomePage() {
       </section>
 
       {/* TOP CONTRIBUTORS LEADERBOARD */}
-      <section className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+      <section id="leaderboard" className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
