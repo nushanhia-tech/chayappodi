@@ -1,13 +1,18 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import type { Order, StockLog } from "@/types/database";
-import { computeCareOfLeaderboard, computeImpactStats } from "./data";
+import {
+  computeCareOfLeaderboard,
+  computeContributorLeaderboard,
+  computeImpactStats,
+} from "./data";
 
 export type ReportType =
   | "phone"
   | "name"
   | "all_orders"
   | "care_of"
+  | "leaderboard"
   | "financial";
 
 function formatCurrency(amount: number): string {
@@ -228,6 +233,31 @@ export function exportReportPdf(
     return;
   }
 
+  if (type === "leaderboard") {
+    const rows = computeContributorLeaderboard(orders);
+    const doc = createStyledPdf(
+      "Donor Leaderboard Rank List",
+      `Total Ranked Contributors: ${rows.length}`
+    );
+    autoTable(doc, {
+      startY: 38,
+      head: [["Rank", "Donor Name", "Place", "Orders", "Total Quantity", "Total Amount"]],
+      body: rows.map((r, i) => [
+        `#${i + 1}`,
+        r.name,
+        r.place,
+        r.ordersCount,
+        `${r.totalKg} kg`,
+        formatCurrency(r.totalAmount),
+      ]),
+      headStyles: { fillColor: [92, 115, 47], textColor: [255, 255, 255] },
+      alternateRowStyles: { fillColor: [248, 250, 252] },
+      styles: { fontSize: 9 },
+    });
+    doc.save(`chayappodi-leaderboard-rank-list-${dateStamp}.pdf`);
+    return;
+  }
+
   // financial
   const stats = computeImpactStats(orders, stockLogs);
   const doc = createStyledPdf(
@@ -354,6 +384,17 @@ export function exportReportCsv(
       r.totalKg,
       r.verifiedAmount,
       r.pendingAmount,
+      r.totalAmount,
+    ]);
+  } else if (type === "leaderboard") {
+    const list = computeContributorLeaderboard(orders);
+    headers = ["Rank", "Donor Name", "Place", "Orders", "Total kg", "Total Amount"];
+    rows = list.map((r, i) => [
+      i + 1,
+      r.name,
+      r.place,
+      r.ordersCount,
+      r.totalKg,
       r.totalAmount,
     ]);
   } else {

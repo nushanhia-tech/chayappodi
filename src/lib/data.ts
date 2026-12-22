@@ -459,6 +459,42 @@ export async function createOrder(input: CreateOrderInput): Promise<Order> {
   };
 }
 
+export async function deleteOrder(id: string): Promise<void> {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    const orders = readLocal<Order[]>(LS_KEYS.orders, DEMO_ORDERS);
+    writeLocal(
+      LS_KEYS.orders,
+      orders.filter((o) => o.id !== id)
+    );
+    return;
+  }
+
+  const { error } = await supabase.from("orders").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+}
+
+export async function removeAllData(): Promise<void> {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    writeLocal(LS_KEYS.orders, []);
+    writeLocal(LS_KEYS.stock, []);
+    return;
+  }
+
+  const { error: ordersErr } = await supabase
+    .from("orders")
+    .delete()
+    .neq("id", "00000000-0000-0000-0000-000000000000");
+  if (ordersErr) throw new Error(ordersErr.message);
+
+  const { error: stockErr } = await supabase
+    .from("stock_logs")
+    .delete()
+    .neq("id", "00000000-0000-0000-0000-000000000000");
+  if (stockErr) throw new Error(stockErr.message);
+}
+
 export async function updateOrderStatus(
   id: string,
   updates: { payment_status?: PaymentStatus; order_status?: OrderStatus }

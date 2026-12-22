@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
+  AlertTriangle,
   ArrowDownToLine,
   ArrowUp,
   ArrowDown,
@@ -30,9 +31,11 @@ import {
   addStockLog,
   computeCareOfLeaderboard,
   computeImpactStats,
+  deleteOrder,
   fetchOrders,
   fetchSettings,
   fetchStockLogs,
+  removeAllData,
   updateOrderStatus,
   updateSettings,
   uploadMediaFile,
@@ -72,6 +75,11 @@ const REPORT_CARDS: {
     type: "care_of",
     title: "C/O-wise Leaderboard Report",
     desc: "Summary of each Care Of person's orders, kg, verified & pending amounts.",
+  },
+  {
+    type: "leaderboard",
+    title: "Donor Leaderboard Rank List",
+    desc: "Ranked list of all contributors (#1, #2, #3...) by total quantity (kg) and amount.",
   },
   {
     type: "financial",
@@ -116,6 +124,8 @@ export default function AdminPage() {
   const [savingSettings, setSavingSettings] = useState(false);
   const [settingsSavedMsg, setSettingsSavedMsg] = useState("");
   const [actionError, setActionError] = useState("");
+  const [confirmRemoveAll, setConfirmRemoveAll] = useState(false);
+  const [removingAll, setRemovingAll] = useState(false);
 
   // Order filters & screenshot modal
   const [searchTerm, setSearchTerm] = useState("");
@@ -370,6 +380,43 @@ export default function AdminPage() {
       setActionError(
         err instanceof Error ? err.message : "Failed to update order."
       );
+    }
+  }
+
+  async function handleDeleteOrder(order: Order) {
+    if (
+      typeof window !== "undefined" &&
+      !window.confirm(
+        `Delete order ${order.order_code} (${order.name} - ₹${order.total_amount})?`
+      )
+    ) {
+      return;
+    }
+    setActionError("");
+    try {
+      await deleteOrder(order.id);
+      setOrders((prev) => prev.filter((o) => o.id !== order.id));
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "Failed to delete order."
+      );
+    }
+  }
+
+  async function handleRemoveAllData() {
+    setRemovingAll(true);
+    setActionError("");
+    try {
+      await removeAllData();
+      setOrders([]);
+      setStockLogs([]);
+      setConfirmRemoveAll(false);
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "Failed to remove all data."
+      );
+    } finally {
+      setRemovingAll(false);
     }
   }
 
@@ -862,6 +909,33 @@ export default function AdminPage() {
                   </button>
                 </div>
               </form>
+
+              {/* Danger Zone: Remove All Data */}
+              <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-6 shadow-sm">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600">
+                      <AlertTriangle className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h2 className="font-heading text-base font-bold text-rose-900">
+                        Remove All Data
+                      </h2>
+                      <p className="text-xs text-rose-700">
+                        Permanently delete all orders and stock logs to start fresh. Settings &amp; password are kept.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmRemoveAll(true)}
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 font-heading text-xs font-bold text-white shadow hover:bg-rose-700 transition"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    Remove All Data
+                  </button>
+                </div>
+              </div>
             </motion.div>
           )}
 
@@ -920,15 +994,26 @@ export default function AdminPage() {
                       <th className="px-3 py-3">UTR &amp; Proof</th>
                       <th className="px-3 py-3">Payment Status</th>
                       <th className="px-3 py-3">Order Status</th>
+                      <th className="px-3 py-3 text-right">Delete</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {filteredOrders.map((o) => (
                       <tr key={o.id} className="hover:bg-slate-50/60">
                         <td className="px-3 py-3">
-                          <p className="font-mono font-bold text-[#0B1F3A]">
-                            {o.order_code}
-                          </p>
+                          <div className="flex items-center gap-1.5">
+                            <p className="font-mono font-bold text-[#0B1F3A]">
+                              {o.order_code}
+                            </p>
+                            {o.order_status === "delivered" && (
+                              <span
+                                title="Delivered"
+                                className="inline-flex items-center gap-0.5 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700"
+                              >
+                                <CheckCircle2 className="h-3 w-3" />
+                              </span>
+                            )}
+                          </div>
                           <p className="text-[11px] text-slate-400">
                             {new Date(o.created_at).toLocaleDateString("en-IN")}
                           </p>
@@ -990,20 +1075,40 @@ export default function AdminPage() {
                           </select>
                         </td>
                         <td className="px-3 py-3">
-                          <select
-                            value={o.order_status}
-                            onChange={(e) =>
-                              handleOrderUpdate(o.id, {
-                                order_status: e.target.value as OrderStatus,
-                              })
-                            }
-                            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-[#0B1F3A] outline-none"
+                          <div className="flex items-center gap-1.5">
+                            <select
+                              value={o.order_status}
+                              onChange={(e) =>
+                                handleOrderUpdate(o.id, {
+                                  order_status: e.target.value as OrderStatus,
+                                })
+                              }
+                              className={`rounded-lg border px-2.5 py-1.5 text-xs font-bold outline-none ${
+                                o.order_status === "delivered"
+                                  ? "border-emerald-300 bg-emerald-50 text-emerald-700"
+                                  : "border-slate-200 bg-white text-[#0B1F3A]"
+                              }`}
+                            >
+                              <option value="received">Received</option>
+                              <option value="packed">Packed</option>
+                              <option value="shipped">Shipped</option>
+                              <option value="delivered">Delivered ✓</option>
+                            </select>
+                            {o.order_status === "delivered" && (
+                              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-3 py-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteOrder(o)}
+                            title="Delete Order"
+                            aria-label={`Delete order ${o.order_code}`}
+                            className="inline-flex items-center justify-center rounded-lg border border-rose-200 bg-rose-50 p-1.5 text-rose-600 hover:bg-rose-100 transition"
                           >
-                            <option value="received">Received</option>
-                            <option value="packed">Packed</option>
-                            <option value="shipped">Shipped</option>
-                            <option value="delivered">Delivered</option>
-                          </select>
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
                         </td>
                       </tr>
                     ))}
@@ -1131,6 +1236,58 @@ export default function AdminPage() {
           )}
         </AnimatePresence>
       )}
+
+      {/* Remove All Data Confirmation Modal */}
+      <AnimatePresence>
+        {confirmRemoveAll && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => !removingAll && setConfirmRemoveAll(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ scale: 0.94, y: 12 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.94, y: 12 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl"
+            >
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-100 text-rose-600">
+                <AlertTriangle className="h-6 w-6" />
+              </div>
+              <h3 className="mt-4 text-center font-heading text-lg font-extrabold text-slate-900">
+                Remove All Orders &amp; Stock Logs?
+              </h3>
+              <p className="mt-2 text-center text-xs text-slate-600 leading-relaxed">
+                This will permanently delete all{" "}
+                <strong>{orders.length} orders</strong> and{" "}
+                <strong>{stockLogs.length} stock logs</strong>. This action cannot
+                be undone.
+              </p>
+              <div className="mt-6 flex gap-3">
+                <button
+                  type="button"
+                  disabled={removingAll}
+                  onClick={() => setConfirmRemoveAll(false)}
+                  className="flex-1 rounded-full border border-slate-200 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={removingAll}
+                  onClick={handleRemoveAllData}
+                  className="flex-1 rounded-full bg-rose-600 py-2.5 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-60"
+                >
+                  {removingAll ? "Removing..." : "Yes, Remove All"}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Screenshot Preview Modal */}
       <AnimatePresence>
