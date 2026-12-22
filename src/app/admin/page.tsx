@@ -131,6 +131,8 @@ export default function AdminPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [payFilter, setPayFilter] = useState<string>("all");
   const [orderFilter, setOrderFilter] = useState<string>("all");
+  const [orderPage, setOrderPage] = useState(1);
+  const ORDERS_PER_PAGE = 50;
   const [previewScreenshot, setPreviewScreenshot] = useState<string | null>(
     null
   );
@@ -289,6 +291,16 @@ export default function AdminPage() {
       );
     });
   }, [orders, searchTerm, payFilter, orderFilter]);
+
+  const totalOrderPages = Math.max(
+    1,
+    Math.ceil(filteredOrders.length / ORDERS_PER_PAGE)
+  );
+  const safeOrderPage = Math.min(orderPage, totalOrderPages);
+  const paginatedOrders = useMemo(() => {
+    const start = (safeOrderPage - 1) * ORDERS_PER_PAGE;
+    return filteredOrders.slice(start, start + ORDERS_PER_PAGE);
+  }, [filteredOrders, safeOrderPage]);
 
   async function handleRestock(e: React.FormEvent) {
     e.preventDefault();
@@ -954,7 +966,10 @@ export default function AdminPage() {
                   <input
                     type="text"
                     value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
+                    onChange={(e) => {
+                      setSearchTerm(e.target.value);
+                      setOrderPage(1);
+                    }}
                     placeholder="Search Order ID, name, phone, UTR, C/O..."
                     className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-4 text-sm outline-none focus:border-[#D4AF37]"
                   />
@@ -962,7 +977,10 @@ export default function AdminPage() {
                 <div className="flex flex-wrap gap-2">
                   <select
                     value={payFilter}
-                    onChange={(e) => setPayFilter(e.target.value)}
+                    onChange={(e) => {
+                      setPayFilter(e.target.value);
+                      setOrderPage(1);
+                    }}
                     className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-semibold text-[#0B1F3A]"
                   >
                     <option value="all">All Payments</option>
@@ -972,7 +990,10 @@ export default function AdminPage() {
                   </select>
                   <select
                     value={orderFilter}
-                    onChange={(e) => setOrderFilter(e.target.value)}
+                    onChange={(e) => {
+                      setOrderFilter(e.target.value);
+                      setOrderPage(1);
+                    }}
                     className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-semibold text-[#0B1F3A]"
                   >
                     <option value="all">All Statuses</option>
@@ -998,7 +1019,7 @@ export default function AdminPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {filteredOrders.map((o) => (
+                    {paginatedOrders.map((o) => (
                       <tr key={o.id} className="hover:bg-slate-50/60">
                         <td className="px-3 py-3">
                           <div className="flex items-center gap-1.5">
@@ -1115,6 +1136,48 @@ export default function AdminPage() {
                   </tbody>
                 </table>
               </div>
+
+              {filteredOrders.length > ORDERS_PER_PAGE && (
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-xs">
+                  <span className="text-slate-500">
+                    Showing{" "}
+                    <strong>
+                      {(safeOrderPage - 1) * ORDERS_PER_PAGE + 1}
+                    </strong>
+                    –
+                    <strong>
+                      {Math.min(
+                        safeOrderPage * ORDERS_PER_PAGE,
+                        filteredOrders.length
+                      )}
+                    </strong>{" "}
+                    of <strong>{filteredOrders.length}</strong> orders
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={safeOrderPage <= 1}
+                      onClick={() => setOrderPage((p) => Math.max(1, p - 1))}
+                      className="rounded-lg border border-slate-200 px-3 py-1.5 font-bold text-[#3E4F1E] hover:bg-slate-50 disabled:opacity-40"
+                    >
+                      Previous
+                    </button>
+                    <span className="font-bold text-[#3E4F1E]">
+                      Page {safeOrderPage} / {totalOrderPages}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={safeOrderPage >= totalOrderPages}
+                      onClick={() =>
+                        setOrderPage((p) => Math.min(totalOrderPages, p + 1))
+                      }
+                      className="rounded-lg border border-slate-200 px-3 py-1.5 font-bold text-[#3E4F1E] hover:bg-slate-50 disabled:opacity-40"
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+              )}
             </motion.div>
           )}
 
@@ -1185,6 +1248,48 @@ export default function AdminPage() {
                   </tbody>
                 </table>
               </div>
+
+              {filteredOrders.length > ORDERS_PER_PAGE && (
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-xs">
+                  <span className="text-slate-500">
+                    Showing{" "}
+                    <strong>
+                      {(safeOrderPage - 1) * ORDERS_PER_PAGE + 1}
+                    </strong>
+                    –
+                    <strong>
+                      {Math.min(
+                        safeOrderPage * ORDERS_PER_PAGE,
+                        filteredOrders.length
+                      )}
+                    </strong>{" "}
+                    of <strong>{filteredOrders.length}</strong> orders
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={safeOrderPage <= 1}
+                      onClick={() => setOrderPage((p) => Math.max(1, p - 1))}
+                      className="rounded-lg border border-slate-200 px-3 py-1.5 font-bold text-[#3E4F1E] hover:bg-slate-50 disabled:opacity-40"
+                    >
+                      Previous
+                    </button>
+                    <span className="font-bold text-[#3E4F1E]">
+                      Page {safeOrderPage} / {totalOrderPages}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={safeOrderPage >= totalOrderPages}
+                      onClick={() =>
+                        setOrderPage((p) => Math.min(totalOrderPages, p + 1))
+                      }
+                      className="rounded-lg border border-slate-200 px-3 py-1.5 font-bold text-[#3E4F1E] hover:bg-slate-50 disabled:opacity-40"
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+              )}
             </motion.div>
           )}
 

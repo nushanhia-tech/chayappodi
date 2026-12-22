@@ -58,6 +58,7 @@ export default function HomePage() {
     pendingAmount: 0,
   });
   const [leaderboard, setLeaderboard] = useState<ContributorRank[]>([]);
+  const [visibleRanks, setVisibleRanks] = useState(50);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -82,7 +83,8 @@ export default function HomePage() {
   }, []);
 
   const topThree = leaderboard.slice(0, 3);
-  const restList = leaderboard.slice(3);
+  const restList = leaderboard.slice(3, 3 + visibleRanks);
+  const hasMoreRanks = leaderboard.length > 3 + visibleRanks;
 
   return (
     <div className="flex flex-col">
@@ -532,6 +534,17 @@ export default function HomePage() {
                     </div>
                   ))}
                 </div>
+                {hasMoreRanks && (
+                  <div className="border-t border-slate-100 bg-[#FBF9EC]/60 p-4 text-center">
+                    <button
+                      type="button"
+                      onClick={() => setVisibleRanks((v) => v + 50)}
+                      className="rounded-full bg-[#5C732F] px-6 py-2 font-heading text-xs font-bold text-white shadow hover:bg-[#4A5D23] transition"
+                    >
+                      Show More Ranks ({leaderboard.length - (3 + visibleRanks)} remaining)
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </>

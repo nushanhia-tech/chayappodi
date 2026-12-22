@@ -24,10 +24,9 @@ import {
 } from "lucide-react";
 import {
   createOrder,
-  fetchOrders,
+  fetchCareOfSuggestionsList,
   fetchSettings,
   generateOrderCode,
-  getCareOfSuggestions,
   uploadMediaFile,
 } from "@/lib/data";
 import type { AppSettings, Order } from "@/types/database";
@@ -83,9 +82,12 @@ export default function DonatePage() {
 
   useEffect(() => {
     async function init() {
-      const [s, orders] = await Promise.all([fetchSettings(), fetchOrders()]);
+      const [s, suggestions] = await Promise.all([
+        fetchSettings(),
+        fetchCareOfSuggestionsList(),
+      ]);
       setSettings(s);
-      setCareOfSuggestions(getCareOfSuggestions(orders));
+      setCareOfSuggestions(suggestions);
     }
     init();
   }, []);

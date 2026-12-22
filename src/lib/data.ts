@@ -273,14 +273,26 @@ export async function fetchOrders(): Promise<Order[]> {
   if (!supabase) {
     return readLocal<Order[]>(LS_KEYS.orders, DEMO_ORDERS);
   }
-  const { data, error } = await supabase
-    .from("orders")
-    .select("*")
-    .order("created_at", { ascending: false });
 
-  if (error || !data) return [];
-  return data.map((row) => ({
-    ...row,
+  const allRows: Record<string, unknown>[] = [];
+  const pageSize = 1000;
+  let from = 0;
+
+  while (true) {
+    const { data, error } = await supabase
+      .from("orders")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .range(from, from + pageSize - 1);
+
+    if (error || !data || data.length === 0) break;
+    allRows.push(...data);
+    if (data.length < pageSize) break;
+    from += pageSize;
+  }
+
+  return allRows.map((row) => ({
+    ...(row as unknown as Order),
     qty_1kg: Number(row.qty_1kg),
     qty_half_kg: Number(row.qty_half_kg),
     total_kg: Number(row.total_kg),
@@ -288,19 +300,59 @@ export async function fetchOrders(): Promise<Order[]> {
   }));
 }
 
+export async function fetchCareOfSuggestionsList(): Promise<string[]> {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    const orders = readLocal<Order[]>(LS_KEYS.orders, DEMO_ORDERS);
+    return getCareOfSuggestions(orders);
+  }
+  const set = new Set<string>();
+  const pageSize = 1000;
+  let from = 0;
+  while (true) {
+    const { data, error } = await supabase
+      .from("orders")
+      .select("care_of_name")
+      .eq("is_care_of", true)
+      .not("care_of_name", "is", null)
+      .range(from, from + pageSize - 1);
+    if (error || !data || data.length === 0) break;
+    for (const r of data) {
+      if (r.care_of_name && String(r.care_of_name).trim()) {
+        set.add(String(r.care_of_name).trim());
+      }
+    }
+    if (data.length < pageSize) break;
+    from += pageSize;
+  }
+  return Array.from(set).sort((a, b) => a.localeCompare(b));
+}
+
 export async function fetchStockLogs(): Promise<StockLog[]> {
   const supabase = getSupabaseClient();
   if (!supabase) {
     return readLocal<StockLog[]>(LS_KEYS.stock, DEMO_STOCK_LOGS);
   }
-  const { data, error } = await supabase
-    .from("stock_logs")
-    .select("*")
-    .order("created_at", { ascending: false });
 
-  if (error || !data) return [];
-  return data.map((row) => ({
-    ...row,
+  const allRows: Record<string, unknown>[] = [];
+  const pageSize = 1000;
+  let from = 0;
+
+  while (true) {
+    const { data, error } = await supabase
+      .from("stock_logs")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .range(from, from + pageSize - 1);
+
+    if (error || !data || data.length === 0) break;
+    allRows.push(...data);
+    if (data.length < pageSize) break;
+    from += pageSize;
+  }
+
+  return allRows.map((row) => ({
+    ...(row as unknown as StockLog),
     change_kg: Number(row.change_kg),
   }));
 }
@@ -531,15 +583,39 @@ export async function updateOrderStatus(
 export async function trackOrders(query: string): Promise<Order[]> {
   const trimmed = query.trim();
   if (!trimmed) return [];
-  const orders = await fetchOrders();
-  const normalized = trimmed.toLowerCase();
   const digits = trimmed.replace(/\D/g, "");
 
-  return orders.filter(
-    (o) =>
-      o.order_code.toLowerCase() === normalized ||
-      (digits.length >= 6 && o.phone.replace(/\D/g, "").includes(digits))
-  );
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    const orders = await fetchOrders();
+    const normalized = trimmed.toLowerCase();
+    return orders.filter(
+      (o) =>
+        o.order_code.toLowerCase() === normalized ||
+        (digits.length >= 6 && o.phone.replace(/\D/g, "").includes(digits))
+    );
+  }
+
+  const filters = [`order_code.ilike.${trimmed}`];
+  if (digits.length >= 6) {
+    filters.push(`phone.ilike.%${digits}%`);
+  }
+
+  const { data, error } = await supabase
+    .from("orders")
+    .select("*")
+    .or(filters.join(","))
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  if (error || !data) return [];
+  return data.map((row) => ({
+    ...row,
+    qty_1kg: Number(row.qty_1kg),
+    qty_half_kg: Number(row.qty_half_kg),
+    total_kg: Number(row.total_kg),
+    total_amount: Number(row.total_amount),
+  }));
 }
 
 export function computeImpactStats(
