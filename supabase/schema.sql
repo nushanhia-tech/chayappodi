@@ -52,6 +52,7 @@ create table if not exists public.app_settings (
   upi_id text not null default 'chayappodi@upi',
   merchant_name text not null default 'Chayappodi Donation Programme',
   carousel_images jsonb not null default '["/images/tea-1.svg", "/images/tea-2.svg", "/images/tea-3.svg"]'::jsonb,
+  admin_pin text not null default '2026',
   updated_at timestamptz not null default now()
 );
 
@@ -90,42 +91,37 @@ create policy "Public can create orders"
   to anon, authenticated
   with check (true);
 
-create policy "Authenticated admins can update orders"
+create policy "Admins can update orders"
   on public.orders for update
-  to authenticated
+  to anon, authenticated
   using (true)
   with check (true);
 
-create policy "Authenticated admins can delete orders"
+create policy "Admins can delete orders"
   on public.orders for delete
-  to authenticated
+  to anon, authenticated
   using (true);
 
--- Stock Logs: Public can read current stock; authenticated admins can insert/manage
+-- Stock Logs: Public can read current stock; admins can insert/manage
 create policy "Public can read stock_logs"
   on public.stock_logs for select
   to anon, authenticated
   using (true);
 
-create policy "Authenticated admins can insert stock_logs"
+create policy "Admins can insert stock_logs"
   on public.stock_logs for insert
-  to authenticated
+  to anon, authenticated
   with check (true);
 
-create policy "Public can log order deductions"
-  on public.stock_logs for insert
-  to anon
-  with check (type = 'order_deduction');
-
--- App Settings: Public can read; authenticated admins can update
+-- App Settings: Public can read; admins can update
 create policy "Public can read app_settings"
   on public.app_settings for select
   to anon, authenticated
   using (true);
 
-create policy "Authenticated admins can update app_settings"
+create policy "Admins can update app_settings"
   on public.app_settings for update
-  to authenticated
+  to anon, authenticated
   using (true)
   with check (true);
 

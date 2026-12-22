@@ -10,27 +10,31 @@ const navLinks = [
   { href: "/", label: "Home", icon: Coffee },
   { href: "/donate", label: "Donate", icon: HeartHandshake },
   { href: "/track", label: "Track Order", icon: PackageSearch },
-  { href: "/admin", label: "Admin", icon: ShieldCheck },
 ];
 
 export function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
+  // On the home poster page, keep the screen pure like the mockup (admin icon is placed at the top-right of the poster)
+  if (pathname === "/") {
+    return null;
+  }
+
   return (
     <header className="sticky top-0 z-50 w-full border-b border-[#5C732F]/20 bg-[#FBF9EC]/90 backdrop-blur-md text-[#2D3B14] shadow-sm">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-3 group">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+        <Link href="/" className="flex items-center gap-2.5 group">
           <motion.div
             whileHover={{ rotate: 12, scale: 1.08 }}
             transition={{ type: "spring", stiffness: 300 }}
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#5C732F] text-[#FBF9EC] shadow-md shadow-[#5C732F]/25"
+            className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#5C732F] text-[#FBF9EC] shadow-md shadow-[#5C732F]/25"
           >
-            <Coffee className="h-5 w-5" />
+            <Coffee className="h-4 w-4" />
           </motion.div>
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="font-heading text-lg font-extrabold tracking-tight text-[#3E4F1E] leading-none">
+              <span className="font-heading text-base font-extrabold tracking-tight text-[#3E4F1E] leading-none">
                 Chayappodi
               </span>
               <span className="rounded-md bg-[#E05A47] px-1.5 py-0.5 text-[10px] font-extrabold text-white">
@@ -38,7 +42,7 @@ export function Navbar() {
               </span>
             </div>
             <span className="text-[10px] font-bold tracking-widest uppercase text-[#5C732F]">
-              Noorul Hidaya Challenge
+              Noorul Hidaya
             </span>
           </div>
         </Link>
@@ -70,17 +74,43 @@ export function Navbar() {
               </Link>
             );
           })}
+          <Link
+            href="/admin"
+            title="Admin Portal"
+            aria-label="Admin Portal"
+            className={`ml-1 flex h-9 w-9 items-center justify-center rounded-full border transition ${
+              pathname === "/admin"
+                ? "border-[#5C732F] bg-[#5C732F] text-white"
+                : "border-[#5C732F]/25 bg-white text-[#5C732F] hover:bg-[#5C732F]/10"
+            }`}
+          >
+            <ShieldCheck className="h-4 w-4" />
+          </Link>
         </nav>
 
-        {/* Mobile Toggle */}
-        <button
-          type="button"
-          onClick={() => setOpen((prev) => !prev)}
-          className="md:hidden rounded-xl border border-[#5C732F]/25 p-2 text-[#3E4F1E] hover:bg-[#5C732F]/10 transition"
-          aria-label="Toggle Menu"
-        >
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        {/* Mobile Actions: Admin Icon + Menu Toggle */}
+        <div className="flex items-center gap-2 md:hidden">
+          <Link
+            href="/admin"
+            title="Admin Portal"
+            aria-label="Admin Portal"
+            className={`flex h-9 w-9 items-center justify-center rounded-full border transition ${
+              pathname === "/admin"
+                ? "border-[#5C732F] bg-[#5C732F] text-white"
+                : "border-[#5C732F]/25 bg-white text-[#5C732F]"
+            }`}
+          >
+            <ShieldCheck className="h-4 w-4" />
+          </Link>
+          <button
+            type="button"
+            onClick={() => setOpen((prev) => !prev)}
+            className="rounded-xl border border-[#5C732F]/25 p-2 text-[#3E4F1E] hover:bg-[#5C732F]/10 transition"
+            aria-label="Toggle Menu"
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Drawer */}

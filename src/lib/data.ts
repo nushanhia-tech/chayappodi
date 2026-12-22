@@ -21,6 +21,7 @@ const DEFAULT_SETTINGS: AppSettings = {
     "/images/tea-2.svg",
     "/images/tea-3.svg",
   ],
+  admin_pin: process.env.NEXT_PUBLIC_ADMIN_PIN || "2026",
   updated_at: new Date().toISOString(),
 };
 
@@ -228,6 +229,7 @@ export async function updateSettings(
       upi_id: next.upi_id,
       merchant_name: next.merchant_name,
       carousel_images: next.carousel_images,
+      ...(next.admin_pin ? { admin_pin: next.admin_pin } : {}),
       updated_at: next.updated_at,
     })
     .eq("id", 1)

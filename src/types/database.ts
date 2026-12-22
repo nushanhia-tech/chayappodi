@@ -39,6 +39,7 @@ export interface AppSettings {
   upi_id: string;
   merchant_name: string;
   carousel_images: string[];
+  admin_pin?: string;
   updated_at: string;
 }
 

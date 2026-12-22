@@ -38,7 +38,6 @@ import {
   uploadMediaFile,
 } from "@/lib/data";
 import { exportReportCsv, exportReportPdf, type ReportType } from "@/lib/reports";
-import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
 import type {
   AppSettings,
   Order,
@@ -82,16 +81,20 @@ const REPORT_CARDS: {
 ];
 
 export default function AdminPage() {
-  const supabaseConfigured = isSupabaseConfigured();
   const [authenticated, setAuthenticated] = useState(false);
-  const [authMode, setAuthMode] = useState<"pin" | "supabase">(
-    supabaseConfigured ? "supabase" : "pin"
-  );
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [pin, setPin] = useState("");
   const [authError, setAuthError] = useState("");
   const [authLoading, setAuthLoading] = useState(false);
+
+  // Change password form
+  const [currentPinInput, setCurrentPinInput] = useState("");
+  const [newPinInput, setNewPinInput] = useState("");
+  const [confirmPinInput, setConfirmPinInput] = useState("");
+  const [pinChangeMsg, setPinChangeMsg] = useState<{
+    type: "ok" | "err";
+    text: string;
+  } | null>(null);
+  const [savingPin, setSavingPin] = useState(false);
 
   const [tab, setTab] = useState<AdminTab>("overview");
   const [orders, setOrders] = useState<Order[]>([]);
@@ -151,12 +154,6 @@ export default function AdminPage() {
       if (pinOk) {
         await Promise.resolve();
         if (active) setAuthenticated(true);
-        return;
-      }
-      const supabase = getSupabaseClient();
-      if (supabase) {
-        const { data } = await supabase.auth.getSession();
-        if (active && data.session) setAuthenticated(true);
       }
     }
     checkAuth();
@@ -176,44 +173,86 @@ export default function AdminPage() {
     };
   }, [authenticated, loadAll]);
 
+  async function getActiveAdminPin(): Promise<string> {
+    try {
+      const st = await fetchSettings();
+      if (st.admin_pin) return st.admin_pin;
+    } catch {
+      // ignore
+    }
+    if (typeof window !== "undefined") {
+      const localPin = localStorage.getItem("chayappodi_admin_pin");
+      if (localPin) return localPin;
+    }
+    return process.env.NEXT_PUBLIC_ADMIN_PIN || "2026";
+  }
+
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setAuthError("");
     setAuthLoading(true);
     try {
-      if (authMode === "supabase") {
-        const supabase = getSupabaseClient();
-        if (!supabase) {
-          setAuthError("Supabase is not configured. Use Admin PIN instead.");
-          return;
-        }
-        const { error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
-        if (error) {
-          setAuthError(error.message);
-          return;
-        }
-        setAuthenticated(true);
-      } else {
-        const expected = process.env.NEXT_PUBLIC_ADMIN_PIN || "2026";
-        if (pin.trim() !== expected) {
-          setAuthError("Invalid Admin PIN.");
-          return;
-        }
-        sessionStorage.setItem("chayappodi_admin", "1");
-        setAuthenticated(true);
+      const expected = await getActiveAdminPin();
+      if (pin.trim() !== expected) {
+        setAuthError("Invalid Admin Password / PIN.");
+        return;
       }
+      sessionStorage.setItem("chayappodi_admin", "1");
+      setAuthenticated(true);
     } finally {
       setAuthLoading(false);
     }
   }
 
+  async function handleChangePin(e: React.FormEvent) {
+    e.preventDefault();
+    setPinChangeMsg(null);
+    const expected = await getActiveAdminPin();
+    if (currentPinInput.trim() !== expected) {
+      setPinChangeMsg({ type: "err", text: "Current password is incorrect." });
+      return;
+    }
+    if (newPinInput.trim().length < 4) {
+      setPinChangeMsg({
+        type: "err",
+        text: "New password must be at least 4 characters.",
+      });
+      return;
+    }
+    if (newPinInput.trim() !== confirmPinInput.trim()) {
+      setPinChangeMsg({
+        type: "err",
+        text: "New password and confirmation do not match.",
+      });
+      return;
+    }
+    setSavingPin(true);
+    try {
+      const nextPin = newPinInput.trim();
+      if (typeof window !== "undefined") {
+        localStorage.setItem("chayappodi_admin_pin", nextPin);
+      }
+      const updated = await updateSettings({ admin_pin: nextPin });
+      setSettings(updated);
+      setCurrentPinInput("");
+      setNewPinInput("");
+      setConfirmPinInput("");
+      setPinChangeMsg({
+        type: "ok",
+        text: "Admin password updated successfully!",
+      });
+    } catch (err) {
+      setPinChangeMsg({
+        type: "err",
+        text: err instanceof Error ? err.message : "Failed to update password.",
+      });
+    } finally {
+      setSavingPin(false);
+    }
+  }
+
   async function handleLogout() {
     sessionStorage.removeItem("chayappodi_admin");
-    const supabase = getSupabaseClient();
-    if (supabase) await supabase.auth.signOut();
     setAuthenticated(false);
   }
 
@@ -322,78 +361,20 @@ export default function AdminPage() {
             Manage orders, stock, C/O leaderboard &amp; export reports.
           </p>
 
-          {supabaseConfigured && (
-            <div className="mt-5 grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
-              <button
-                type="button"
-                onClick={() => setAuthMode("supabase")}
-                className={`rounded-lg py-2 text-xs font-bold transition ${
-                  authMode === "supabase"
-                    ? "bg-[#0B1F3A] text-[#D4AF37]"
-                    : "text-slate-600"
-                }`}
-              >
-                Supabase Auth
-              </button>
-              <button
-                type="button"
-                onClick={() => setAuthMode("pin")}
-                className={`rounded-lg py-2 text-xs font-bold transition ${
-                  authMode === "pin"
-                    ? "bg-[#0B1F3A] text-[#D4AF37]"
-                    : "text-slate-600"
-                }`}
-              >
-                Admin PIN
-              </button>
-            </div>
-          )}
-
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
-            {authMode === "supabase" ? (
-              <>
-                <div>
-                  <label className="mb-1 block text-xs font-bold uppercase text-[#0B1F3A]">
-                    Admin Email
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="admin@chayappodi.org"
-                    className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#D4AF37]"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-bold uppercase text-[#0B1F3A]">
-                    Password
-                  </label>
-                  <input
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#D4AF37]"
-                  />
-                </div>
-              </>
-            ) : (
-              <div>
-                <label className="mb-1 block text-xs font-bold uppercase text-[#0B1F3A]">
-                  Admin PIN
-                </label>
-                <input
-                  type="password"
-                  required
-                  value={pin}
-                  onChange={(e) => setPin(e.target.value)}
-                  placeholder="Enter Admin PIN (default: 2026)"
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#D4AF37]"
-                />
-              </div>
-            )}
+            <div>
+              <label className="mb-1 block text-xs font-bold uppercase text-[#3E4F1E]">
+                Admin Password / PIN
+              </label>
+              <input
+                type="password"
+                required
+                value={pin}
+                onChange={(e) => setPin(e.target.value)}
+                placeholder="Enter Admin Password / PIN"
+                className="w-full rounded-xl border border-[#5C732F]/35 bg-white px-4 py-3 text-base sm:text-sm outline-none focus:border-[#5C732F]"
+              />
+            </div>
 
             {authError && (
               <p className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-600">
@@ -760,6 +741,84 @@ export default function AdminPage() {
                   </form>
                 )}
               </div>
+
+              {/* Change Admin Password / PIN */}
+              <form
+                onSubmit={handleChangePin}
+                className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+              >
+                <h2 className="font-heading text-lg font-bold text-[#3E4F1E]">
+                  Change Admin Password / PIN
+                </h2>
+                <p className="mt-1 text-xs text-slate-500">
+                  Update the password/PIN used to access the Admin Portal.
+                </p>
+
+                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <div>
+                    <label className="mb-1 block text-xs font-bold uppercase text-slate-500">
+                      Current Password
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={currentPinInput}
+                      onChange={(e) => setCurrentPinInput(e.target.value)}
+                      placeholder="Current password"
+                      className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-base sm:text-sm outline-none focus:border-[#5C732F]"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-bold uppercase text-slate-500">
+                      New Password
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={newPinInput}
+                      onChange={(e) => setNewPinInput(e.target.value)}
+                      placeholder="New password (min 4 chars)"
+                      className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-base sm:text-sm outline-none focus:border-[#5C732F]"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-bold uppercase text-slate-500">
+                      Confirm New Password
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={confirmPinInput}
+                      onChange={(e) => setConfirmPinInput(e.target.value)}
+                      placeholder="Confirm password"
+                      className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-base sm:text-sm outline-none focus:border-[#5C732F]"
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                  {pinChangeMsg ? (
+                    <span
+                      className={`text-xs font-bold ${
+                        pinChangeMsg.type === "ok"
+                          ? "text-emerald-600"
+                          : "text-rose-600"
+                      }`}
+                    >
+                      {pinChangeMsg.text}
+                    </span>
+                  ) : (
+                    <span />
+                  )}
+                  <button
+                    type="submit"
+                    disabled={savingPin}
+                    className="rounded-full bg-[#5C732F] px-6 py-2.5 font-heading text-xs font-bold text-white shadow hover:bg-[#4A5D23] disabled:opacity-60 transition"
+                  >
+                    {savingPin ? "Updating..." : "Update Password"}
+                  </button>
+                </div>
+              </form>
             </motion.div>
           )}
 
