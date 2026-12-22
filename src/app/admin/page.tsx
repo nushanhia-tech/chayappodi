@@ -8,28 +8,35 @@ import {
   ArrowDownToLine,
   ArrowUp,
   ArrowDown,
-  Award,
   CheckCircle2,
+  ClipboardList,
   Clock,
+  Coffee,
+  Crown,
   Download,
   Eye,
   FileSpreadsheet,
-  FileText,
+  Gift,
   IndianRupee,
+  LayoutGrid,
   Lock,
   LogOut,
   Package,
+  PackageCheck,
   PlusCircle,
   Search,
   Settings,
   ShieldCheck,
   Trash2,
+  TrendingUp,
   Upload,
+  Users,
   X,
 } from "lucide-react";
 import {
   addStockLog,
   computeCareOfLeaderboard,
+  computeContributorLeaderboard,
   computeImpactStats,
   deleteOrder,
   fetchOrders,
@@ -49,7 +56,7 @@ import type {
   StockLog,
 } from "@/types/database";
 
-type AdminTab = "overview" | "orders" | "care_of" | "reports";
+type AdminTab = "dashboard" | "reports" | "rewards" | "orders" | "stock" | "settings";
 
 const REPORT_CARDS: {
   type: ReportType;
@@ -104,7 +111,8 @@ export default function AdminPage() {
   } | null>(null);
   const [savingPin, setSavingPin] = useState(false);
 
-  const [tab, setTab] = useState<AdminTab>("overview");
+  const [tab, setTab] = useState<AdminTab>("dashboard");
+  const [rewardsSubTab, setRewardsSubTab] = useState<"donors" | "care_of">("donors");
   const [orders, setOrders] = useState<Order[]>([]);
   const [stockLogs, setStockLogs] = useState<StockLog[]>([]);
   const [settings, setSettings] = useState<AppSettings | null>(null);
@@ -274,6 +282,10 @@ export default function AdminPage() {
     [orders, stockLogs]
   );
   const careOfList = useMemo(() => computeCareOfLeaderboard(orders), [orders]);
+  const donorLeaderboard = useMemo(
+    () => computeContributorLeaderboard(orders),
+    [orders]
+  );
 
   const filteredOrders = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -505,37 +517,66 @@ export default function AdminPage() {
         </button>
       </div>
 
-      {/* Tabs */}
-      <div className="mt-6 flex gap-1.5 overflow-x-auto rounded-2xl bg-[#3E4F1E] p-1.5 shadow-md">
+      {/* 6 Animated Olive-Green Launcher Tiles (3x2 on Phone, 6x1 on Desktop) */}
+      <div className="mt-6 grid grid-cols-3 gap-3.5 sm:gap-5 lg:grid-cols-6">
         {(
           [
-            { id: "overview", label: "Dashboard & Stock", icon: Settings },
-            { id: "orders", label: "Orders", icon: Package },
-            { id: "care_of", label: "C/O Leaderboard", icon: Award },
-            { id: "reports", label: "Reports (PDF/CSV)", icon: FileText },
+            { id: "dashboard", label: "Dashboard", icon: LayoutGrid, tilt: -3 },
+            { id: "reports", label: "Report", icon: ClipboardList, tilt: 2 },
+            { id: "rewards", label: "Rewards", icon: Gift, tilt: -2 },
+            { id: "orders", label: "Orders", icon: PackageCheck, tilt: 3 },
+            { id: "stock", label: "Stock", icon: TrendingUp, tilt: -3 },
+            { id: "settings", label: "Settings", icon: Settings, tilt: 2 },
           ] as const
-        ).map((t) => {
+        ).map((t, index) => {
           const Icon = t.icon;
           const active = tab === t.id;
           return (
-            <button
+            <motion.button
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`relative flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition sm:text-sm ${
-                active ? "text-[#2D3B14]" : "text-[#F3EED6] hover:text-white"
+              initial={{ opacity: 0, y: 18, scale: 0.9, rotate: t.tilt * 2 }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                scale: active ? 1.04 : 1,
+                rotate: active ? 0 : t.tilt,
+              }}
+              whileHover={{ scale: 1.07, rotate: 0, y: -4 }}
+              whileTap={{ scale: 0.94 }}
+              transition={{
+                type: "spring",
+                stiffness: 320,
+                damping: 22,
+                delay: index * 0.04,
+              }}
+              className={`group relative flex aspect-square flex-col items-center justify-center gap-2 rounded-[22px] sm:rounded-[26px] bg-[#5C732F] p-3 text-white shadow-lg transition-shadow ${
+                active
+                  ? "ring-4 ring-[#E8B838] shadow-xl shadow-[#5C732F]/35"
+                  : "opacity-90 hover:opacity-100 hover:shadow-xl"
               }`}
             >
               {active && (
                 <motion.span
-                  layoutId="admin-tab-pill"
-                  className="absolute inset-0 rounded-xl bg-[#E8B838]"
-                  transition={{ type: "spring", stiffness: 360, damping: 28 }}
+                  layoutId="admin-active-dot"
+                  className="absolute top-2.5 right-2.5 h-2.5 w-2.5 rounded-full bg-[#F2C94C] shadow"
                 />
               )}
-              <Icon className="relative z-10 h-4 w-4" />
-              <span className="relative z-10 whitespace-nowrap">{t.label}</span>
-            </button>
+              <motion.div
+                animate={active ? { y: [0, -3, 0] } : { y: 0 }}
+                transition={{
+                  duration: 1.8,
+                  repeat: active ? Infinity : 0,
+                  ease: "easeInOut",
+                }}
+              >
+                <Icon className="h-7 w-7 sm:h-9 sm:w-9 stroke-[1.9] text-white" />
+              </motion.div>
+              <span className="font-heading text-xs sm:text-sm font-bold tracking-wide text-white">
+                {t.label}
+              </span>
+            </motion.button>
           );
         })}
       </div>
@@ -559,290 +600,398 @@ export default function AdminPage() {
         </div>
       ) : (
         <AnimatePresence mode="wait">
-          {/* TAB 1: OVERVIEW, STOCK & SETTINGS */}
-          {tab === "overview" && (
+          {/* 1. DASHBOARD */}
+          {tab === "dashboard" && (
             <motion.div
-              key="overview"
+              key="dashboard"
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               className="mt-6 space-y-6"
             >
-              {/* KPI Cards */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-3">
+                <div className="rounded-2xl border border-[#5C732F]/20 bg-white p-4 sm:p-5 shadow-sm">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase text-slate-400">
+                    <span className="text-[11px] sm:text-xs font-bold uppercase text-slate-400">
                       Collected (Verified)
                     </span>
                     <IndianRupee className="h-5 w-5 text-emerald-600" />
                   </div>
-                  <p className="mt-2 font-heading text-2xl font-extrabold text-[#0B1F3A]">
+                  <p className="mt-2 font-heading text-xl sm:text-2xl font-extrabold text-[#3E4F1E]">
                     ₹{stats.totalCollectedAmount.toLocaleString("en-IN")}
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div className="rounded-2xl border border-[#5C732F]/20 bg-white p-4 sm:p-5 shadow-sm">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase text-slate-400">
+                    <span className="text-[11px] sm:text-xs font-bold uppercase text-slate-400">
                       Pending Verification
                     </span>
                     <Clock className="h-5 w-5 text-amber-500" />
                   </div>
-                  <p className="mt-2 font-heading text-2xl font-extrabold text-[#0B1F3A]">
+                  <p className="mt-2 font-heading text-xl sm:text-2xl font-extrabold text-[#3E4F1E]">
                     ₹{stats.pendingAmount.toLocaleString("en-IN")}
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div className="rounded-2xl border border-[#5C732F]/20 bg-white p-4 sm:p-5 shadow-sm">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase text-slate-400">
+                    <span className="text-[11px] sm:text-xs font-bold uppercase text-slate-400">
                       Total Orders
                     </span>
-                    <Package className="h-5 w-5 text-[#0B1F3A]" />
+                    <Package className="h-5 w-5 text-[#5C732F]" />
                   </div>
-                  <p className="mt-2 font-heading text-2xl font-extrabold text-[#0B1F3A]">
+                  <p className="mt-2 font-heading text-xl sm:text-2xl font-extrabold text-[#3E4F1E]">
                     {stats.totalOrders}
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-[#E8B838]/50 bg-[#5C732F] p-5 text-white shadow-sm">
+                <div className="rounded-2xl border border-[#5C732F]/20 bg-white p-4 sm:p-5 shadow-sm">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase text-[#F2C94C]">
+                    <span className="text-[11px] sm:text-xs font-bold uppercase text-slate-400">
+                      Total kg Donated
+                    </span>
+                    <Coffee className="h-5 w-5 text-[#5C732F]" />
+                  </div>
+                  <p className="mt-2 font-heading text-xl sm:text-2xl font-extrabold text-[#3E4F1E]">
+                    {stats.totalKgDonated} kg
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-[#5C732F]/20 bg-white p-4 sm:p-5 shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] sm:text-xs font-bold uppercase text-slate-400">
+                      Contributors
+                    </span>
+                    <Users className="h-5 w-5 text-[#E8B838]" />
+                  </div>
+                  <p className="mt-2 font-heading text-xl sm:text-2xl font-extrabold text-[#3E4F1E]">
+                    {stats.totalContributors}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-[#E8B838]/50 bg-[#5C732F] p-4 sm:p-5 text-white shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] sm:text-xs font-bold uppercase text-[#F2C94C]">
                       Stock Available
                     </span>
                     <CheckCircle2 className="h-5 w-5 text-[#F2C94C]" />
                   </div>
-                  <p className="mt-2 font-heading text-2xl font-extrabold">
+                  <p className="mt-2 font-heading text-xl sm:text-2xl font-extrabold">
                     {stats.currentStockKg} kg
                   </p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                {/* Restock Management */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                  <h2 className="font-heading text-lg font-bold text-[#0B1F3A]">
-                    Restock Management
+              <div className="rounded-2xl border border-[#5C732F]/20 bg-white p-5 sm:p-6 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-heading text-base sm:text-lg font-bold text-[#3E4F1E]">
+                    Recent Orders
                   </h2>
-                  <p className="mt-1 text-xs text-slate-500">
-                    Add fresh tea powder inventory (kg). Automatically logs
-                    history.
-                  </p>
-
-                  <form
-                    onSubmit={handleRestock}
-                    className="mt-4 flex flex-col gap-3 sm:flex-row"
+                  <button
+                    type="button"
+                    onClick={() => setTab("orders")}
+                    className="text-xs font-bold text-[#5C732F] hover:underline"
                   >
-                    <input
-                      type="number"
-                      step="0.5"
-                      min="0.5"
-                      required
-                      value={restockKg}
-                      onChange={(e) => setRestockKg(e.target.value)}
-                      placeholder="Restock (kg)"
-                      className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#D4AF37] sm:w-36"
-                    />
-                    <input
-                      type="text"
-                      value={restockNote}
-                      onChange={(e) => setRestockNote(e.target.value)}
-                      placeholder="Batch / Note (optional)"
-                      className="flex-1 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#D4AF37]"
-                    />
+                    Manage All Orders →
+                  </button>
+                </div>
+                <div className="mt-4 divide-y divide-slate-100">
+                  {orders.slice(0, 5).map((o) => (
+                    <div
+                      key={o.id}
+                      className="flex items-center justify-between py-3 text-xs"
+                    >
+                      <div>
+                        <p className="font-bold text-[#3E4F1E]">
+                          {o.name}{" "}
+                          <span className="font-mono text-[11px] text-slate-400">
+                            ({o.order_code})
+                          </span>
+                        </p>
+                        <p className="text-slate-500">
+                          {o.place} • {o.total_kg} kg
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-bold text-[#3E4F1E]">
+                          ₹{o.total_amount.toLocaleString("en-IN")}
+                        </p>
+                        <span
+                          className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                            o.payment_status === "verified"
+                              ? "bg-emerald-50 text-emerald-700"
+                              : o.payment_status === "rejected"
+                              ? "bg-rose-50 text-rose-700"
+                              : "bg-amber-50 text-amber-700"
+                          }`}
+                        >
+                          {o.payment_status}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                  {orders.length === 0 && (
+                    <p className="py-6 text-center text-xs text-slate-400">
+                      No orders recorded yet.
+                    </p>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {/* 2. STOCK (Restock Management) */}
+          {tab === "stock" && (
+            <motion.div
+              key="stock"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              className="mt-6 space-y-6"
+            >
+              <div className="rounded-2xl border border-[#E8B838]/50 bg-[#5C732F] p-5 text-white shadow-sm flex items-center justify-between">
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#F2C94C]">
+                    Current Stock Available
+                  </span>
+                  <p className="mt-1 font-heading text-3xl font-extrabold">
+                    {stats.currentStockKg} kg
+                  </p>
+                </div>
+                <TrendingUp className="h-10 w-10 text-[#F2C94C]" />
+              </div>
+
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 className="font-heading text-lg font-bold text-[#3E4F1E]">
+                  Restock Management
+                </h2>
+                <p className="mt-1 text-xs text-slate-500">
+                  Add fresh tea powder inventory (kg). Automatically logs
+                  history.
+                </p>
+
+                <form
+                  onSubmit={handleRestock}
+                  className="mt-4 flex flex-col gap-3 sm:flex-row"
+                >
+                  <input
+                    type="number"
+                    step="0.5"
+                    min="0.5"
+                    required
+                    value={restockKg}
+                    onChange={(e) => setRestockKg(e.target.value)}
+                    placeholder="Restock (kg)"
+                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-base sm:text-sm outline-none focus:border-[#5C732F] sm:w-40"
+                  />
+                  <input
+                    type="text"
+                    value={restockNote}
+                    onChange={(e) => setRestockNote(e.target.value)}
+                    placeholder="Batch / Note (optional)"
+                    className="flex-1 rounded-xl border border-slate-200 px-3.5 py-2.5 text-base sm:text-sm outline-none focus:border-[#5C732F]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={savingStock}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#5C732F] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#4A5D23] transition"
+                  >
+                    <PlusCircle className="h-4 w-4 text-[#F2C94C]" />
+                    Add Stock
+                  </button>
+                </form>
+
+                <div className="mt-5 max-h-96 overflow-y-auto rounded-xl border border-slate-100">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50 text-slate-500">
+                      <tr>
+                        <th className="px-3 py-2.5">Date</th>
+                        <th className="px-3 py-2.5">Type</th>
+                        <th className="px-3 py-2.5">Change</th>
+                        <th className="px-3 py-2.5">Note</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {stockLogs.map((log) => (
+                        <tr key={log.id}>
+                          <td className="px-3 py-2.5 text-slate-500">
+                            {new Date(log.created_at).toLocaleDateString(
+                              "en-IN"
+                            )}
+                          </td>
+                          <td className="px-3 py-2.5 font-semibold capitalize">
+                            {log.type.replace("_", " ")}
+                          </td>
+                          <td
+                            className={`px-3 py-2.5 font-bold ${
+                              log.change_kg >= 0
+                                ? "text-emerald-600"
+                                : "text-rose-600"
+                            }`}
+                          >
+                            {log.change_kg > 0 ? "+" : ""}
+                            {log.change_kg} kg
+                          </td>
+                          <td className="px-3 py-2.5 text-slate-600">
+                            {log.note || "-"}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {/* 3. SETTINGS (Programme & UPI, Change Password, Remove All Data) */}
+          {tab === "settings" && (
+            <motion.div
+              key="settings"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              className="mt-6 space-y-6"
+            >
+              {settings && (
+                <form
+                  onSubmit={handleSaveSettings}
+                  className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4"
+                >
+                  <h2 className="font-heading text-lg font-bold text-[#3E4F1E]">
+                    Programme &amp; UPI Settings
+                  </h2>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="mb-1 block text-xs font-bold uppercase text-slate-500">
+                        Price per 1 kg (₹)
+                      </label>
+                      <input
+                        type="number"
+                        required
+                        value={price1kg}
+                        onChange={(e) => setPrice1kg(e.target.value)}
+                        className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-base sm:text-sm outline-none focus:border-[#5C732F]"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-bold uppercase text-slate-500">
+                        Price per 0.5 kg (₹)
+                      </label>
+                      <input
+                        type="number"
+                        required
+                        value={priceHalfKg}
+                        onChange={(e) => setPriceHalfKg(e.target.value)}
+                        className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-base sm:text-sm outline-none focus:border-[#5C732F]"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1 block text-xs font-bold uppercase text-slate-500">
+                        UPI ID
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={upiId}
+                        onChange={(e) => setUpiId(e.target.value)}
+                        className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-base sm:text-sm outline-none focus:border-[#5C732F]"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-bold uppercase text-slate-500">
+                        Merchant Name
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={merchantName}
+                        onChange={(e) => setMerchantName(e.target.value)}
+                        className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-base sm:text-sm outline-none focus:border-[#5C732F]"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-bold uppercase text-slate-500">
+                        Carousel Photos ({carouselImages.length})
+                      </label>
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-[#3E4F1E] hover:bg-slate-200 transition">
+                        <Upload className="h-3.5 w-3.5" />
+                        Upload Photo
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleUploadCarouselPhoto}
+                          className="hidden"
+                        />
+                      </label>
+                    </div>
+                    <div className="mt-2 space-y-2 max-h-40 overflow-y-auto">
+                      {carouselImages.map((img, i) => (
+                        <div
+                          key={`${img}-${i}`}
+                          className="flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-xs"
+                        >
+                          <span className="truncate font-mono text-slate-600">
+                            {img}
+                          </span>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => moveCarouselImage(i, -1)}
+                              className="rounded p-1 hover:bg-slate-200"
+                            >
+                              <ArrowUp className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => moveCarouselImage(i, 1)}
+                              className="rounded p-1 hover:bg-slate-200"
+                            >
+                              <ArrowDown className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setCarouselImages((prev) =>
+                                  prev.filter((_, idx) => idx !== i)
+                                )
+                              }
+                              className="rounded p-1 text-rose-500 hover:bg-rose-50"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-2">
+                    {settingsSavedMsg ? (
+                      <span className="text-xs font-bold text-emerald-600">
+                        {settingsSavedMsg}
+                      </span>
+                    ) : (
+                      <span />
+                    )}
                     <button
                       type="submit"
-                      disabled={savingStock}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#5C732F] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#4A5D23] transition"
+                      disabled={savingSettings}
+                      className="rounded-full bg-[#5C732F] px-6 py-2.5 font-heading text-xs font-bold text-white shadow hover:bg-[#4A5D23] transition"
                     >
-                      <PlusCircle className="h-4 w-4 text-[#F2C94C]" />
-                      Add Stock
+                      {savingSettings ? "Saving..." : "Save Settings"}
                     </button>
-                  </form>
-
-                  <div className="mt-5 max-h-60 overflow-y-auto rounded-xl border border-slate-100">
-                    <table className="w-full text-left text-xs">
-                      <thead className="bg-slate-50 text-slate-500">
-                        <tr>
-                          <th className="px-3 py-2">Date</th>
-                          <th className="px-3 py-2">Type</th>
-                          <th className="px-3 py-2">Change</th>
-                          <th className="px-3 py-2">Note</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100">
-                        {stockLogs.map((log) => (
-                          <tr key={log.id}>
-                            <td className="px-3 py-2 text-slate-500">
-                              {new Date(log.created_at).toLocaleDateString(
-                                "en-IN"
-                              )}
-                            </td>
-                            <td className="px-3 py-2 font-semibold capitalize">
-                              {log.type.replace("_", " ")}
-                            </td>
-                            <td
-                              className={`px-3 py-2 font-bold ${
-                                log.change_kg >= 0
-                                  ? "text-emerald-600"
-                                  : "text-rose-600"
-                              }`}
-                            >
-                              {log.change_kg > 0 ? "+" : ""}
-                              {log.change_kg} kg
-                            </td>
-                            <td className="px-3 py-2 text-slate-600">
-                              {log.note || "-"}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
                   </div>
-                </div>
-
-                {/* Programme Settings */}
-                {settings && (
-                  <form
-                    onSubmit={handleSaveSettings}
-                    className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4"
-                  >
-                    <h2 className="font-heading text-lg font-bold text-[#0B1F3A]">
-                      Programme &amp; UPI Settings
-                    </h2>
-
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <label className="mb-1 block text-xs font-bold uppercase text-slate-500">
-                          Price per 1 kg (₹)
-                        </label>
-                        <input
-                          type="number"
-                          required
-                          value={price1kg}
-                          onChange={(e) => setPrice1kg(e.target.value)}
-                          className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#D4AF37]"
-                        />
-                      </div>
-                      <div>
-                        <label className="mb-1 block text-xs font-bold uppercase text-slate-500">
-                          Price per 0.5 kg (₹)
-                        </label>
-                        <input
-                          type="number"
-                          required
-                          value={priceHalfKg}
-                          onChange={(e) => setPriceHalfKg(e.target.value)}
-                          className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#D4AF37]"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <div>
-                        <label className="mb-1 block text-xs font-bold uppercase text-slate-500">
-                          UPI ID
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={upiId}
-                          onChange={(e) => setUpiId(e.target.value)}
-                          className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#D4AF37]"
-                        />
-                      </div>
-                      <div>
-                        <label className="mb-1 block text-xs font-bold uppercase text-slate-500">
-                          Merchant Name
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={merchantName}
-                          onChange={(e) => setMerchantName(e.target.value)}
-                          className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#D4AF37]"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Carousel Images Manager */}
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <label className="text-xs font-bold uppercase text-slate-500">
-                          Carousel Photos ({carouselImages.length})
-                        </label>
-                        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-[#0B1F3A] hover:bg-slate-200 transition">
-                          <Upload className="h-3.5 w-3.5" />
-                          Upload Photo
-                          <input
-                            type="file"
-                            accept="image/*"
-                            onChange={handleUploadCarouselPhoto}
-                            className="hidden"
-                          />
-                        </label>
-                      </div>
-                      <div className="mt-2 space-y-2 max-h-40 overflow-y-auto">
-                        {carouselImages.map((img, i) => (
-                          <div
-                            key={`${img}-${i}`}
-                            className="flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-xs"
-                          >
-                            <span className="truncate font-mono text-slate-600">
-                              {img}
-                            </span>
-                            <div className="flex items-center gap-1">
-                              <button
-                                type="button"
-                                onClick={() => moveCarouselImage(i, -1)}
-                                className="rounded p-1 hover:bg-slate-200"
-                              >
-                                <ArrowUp className="h-3.5 w-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => moveCarouselImage(i, 1)}
-                                className="rounded p-1 hover:bg-slate-200"
-                              >
-                                <ArrowDown className="h-3.5 w-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setCarouselImages((prev) =>
-                                    prev.filter((_, idx) => idx !== i)
-                                  )
-                                }
-                                className="rounded p-1 text-rose-500 hover:bg-rose-50"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
-                              </button>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between pt-2">
-                      {settingsSavedMsg ? (
-                        <span className="text-xs font-bold text-emerald-600">
-                          {settingsSavedMsg}
-                        </span>
-                      ) : (
-                        <span />
-                      )}
-                      <button
-                        type="submit"
-                        disabled={savingSettings}
-                        className="rounded-full bg-[#5C732F] px-6 py-2.5 font-heading text-xs font-bold text-white shadow hover:bg-[#4A5D23] transition"
-                      >
-                        {savingSettings ? "Saving..." : "Save Settings"}
-                      </button>
-                    </div>
-                  </form>
-                )}
-              </div>
+                </form>
+              )}
 
               {/* Change Admin Password / PIN */}
               <form
@@ -1181,113 +1330,162 @@ export default function AdminPage() {
             </motion.div>
           )}
 
-          {/* TAB 3: C/O LEADERBOARD */}
-          {tab === "care_of" && (
+          {/* 4. REWARDS (Donor Leaderboard Rank List + C/O Leaderboard) */}
+          {tab === "rewards" && (
             <motion.div
-              key="care_of"
+              key="rewards"
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
             >
-              <h2 className="font-heading text-lg font-bold text-[#0B1F3A]">
-                C/O (Care Of) Referral Leaderboard
-              </h2>
-              <p className="mt-1 text-xs text-slate-500">
-                Ranked by total tea powder quantity (kg) and orders referred.
-              </p>
-
-              <div className="mt-5 overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-200 bg-slate-50 text-slate-500">
-                    <tr>
-                      <th className="px-4 py-3">Rank</th>
-                      <th className="px-4 py-3">C/O Person Name</th>
-                      <th className="px-4 py-3">Orders</th>
-                      <th className="px-4 py-3">Total kg</th>
-                      <th className="px-4 py-3">Verified Amt</th>
-                      <th className="px-4 py-3">Pending Amt</th>
-                      <th className="px-4 py-3">Total Amount</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {careOfList.length === 0 ? (
-                      <tr>
-                        <td
-                          colSpan={7}
-                          className="px-4 py-8 text-center text-slate-400"
-                        >
-                          No C/O referrals recorded yet.
-                        </td>
-                      </tr>
-                    ) : (
-                      careOfList.map((row, idx) => (
-                        <tr key={row.careOfName} className="hover:bg-slate-50">
-                          <td className="px-4 py-3 font-heading font-extrabold text-[#0B1F3A]">
-                            #{idx + 1}
-                          </td>
-                          <td className="px-4 py-3 font-bold text-[#0B1F3A]">
-                            {row.careOfName}
-                          </td>
-                          <td className="px-4 py-3">{row.ordersCount}</td>
-                          <td className="px-4 py-3 font-bold text-[#0B1F3A]">
-                            {row.totalKg} kg
-                          </td>
-                          <td className="px-4 py-3 font-semibold text-emerald-600">
-                            ₹{row.verifiedAmount.toLocaleString("en-IN")}
-                          </td>
-                          <td className="px-4 py-3 font-semibold text-amber-600">
-                            ₹{row.pendingAmount.toLocaleString("en-IN")}
-                          </td>
-                          <td className="px-4 py-3 font-bold text-[#0B1F3A]">
-                            ₹{row.totalAmount.toLocaleString("en-IN")}
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h2 className="font-heading text-lg font-bold text-[#3E4F1E]">
+                    Rewards &amp; Leaderboards
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    View full Donor Rank List and C/O Referral Leaderboard.
+                  </p>
+                </div>
+                <div className="inline-flex rounded-full bg-[#FBF9EC] p-1 border border-[#5C732F]/20">
+                  <button
+                    type="button"
+                    onClick={() => setRewardsSubTab("donors")}
+                    className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${
+                      rewardsSubTab === "donors"
+                        ? "bg-[#5C732F] text-white shadow-sm"
+                        : "text-[#3E4F1E]"
+                    }`}
+                  >
+                    Donor Rank List ({donorLeaderboard.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRewardsSubTab("care_of")}
+                    className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${
+                      rewardsSubTab === "care_of"
+                        ? "bg-[#5C732F] text-white shadow-sm"
+                        : "text-[#3E4F1E]"
+                    }`}
+                  >
+                    C/O Leaderboard ({careOfList.length})
+                  </button>
+                </div>
               </div>
 
-              {filteredOrders.length > ORDERS_PER_PAGE && (
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-xs">
-                  <span className="text-slate-500">
-                    Showing{" "}
-                    <strong>
-                      {(safeOrderPage - 1) * ORDERS_PER_PAGE + 1}
-                    </strong>
-                    –
-                    <strong>
-                      {Math.min(
-                        safeOrderPage * ORDERS_PER_PAGE,
-                        filteredOrders.length
+              {rewardsSubTab === "donors" ? (
+                <div className="mt-5 overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="border-b border-slate-200 bg-slate-50 text-slate-500">
+                      <tr>
+                        <th className="px-4 py-3">Rank</th>
+                        <th className="px-4 py-3">Donor Name</th>
+                        <th className="px-4 py-3">Place</th>
+                        <th className="px-4 py-3">Orders</th>
+                        <th className="px-4 py-3">Total kg</th>
+                        <th className="px-4 py-3">Total Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {donorLeaderboard.length === 0 ? (
+                        <tr>
+                          <td
+                            colSpan={6}
+                            className="px-4 py-8 text-center text-slate-400"
+                          >
+                            No donors recorded yet.
+                          </td>
+                        </tr>
+                      ) : (
+                        donorLeaderboard.slice(0, 200).map((row, idx) => (
+                          <tr
+                            key={`${row.name}-${idx}`}
+                            className="hover:bg-[#FBF9EC]/60"
+                          >
+                            <td className="px-4 py-3 font-heading font-extrabold text-[#3E4F1E]">
+                              {idx < 3 ? (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-[#E8B838]/25 px-2.5 py-0.5 text-[#3E4F1E]">
+                                  <Crown className="h-3 w-3 text-[#E8B838]" />#
+                                  {idx + 1}
+                                </span>
+                              ) : (
+                                `#${idx + 1}`
+                              )}
+                            </td>
+                            <td className="px-4 py-3 font-bold text-[#3E4F1E]">
+                              {row.name}
+                            </td>
+                            <td className="px-4 py-3 text-slate-500">
+                              {row.place}
+                            </td>
+                            <td className="px-4 py-3">{row.ordersCount}</td>
+                            <td className="px-4 py-3 font-bold text-[#5C732F]">
+                              {row.totalKg} kg
+                            </td>
+                            <td className="px-4 py-3 font-bold text-[#3E4F1E]">
+                              ₹{row.totalAmount.toLocaleString("en-IN")}
+                            </td>
+                          </tr>
+                        ))
                       )}
-                    </strong>{" "}
-                    of <strong>{filteredOrders.length}</strong> orders
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      disabled={safeOrderPage <= 1}
-                      onClick={() => setOrderPage((p) => Math.max(1, p - 1))}
-                      className="rounded-lg border border-slate-200 px-3 py-1.5 font-bold text-[#3E4F1E] hover:bg-slate-50 disabled:opacity-40"
-                    >
-                      Previous
-                    </button>
-                    <span className="font-bold text-[#3E4F1E]">
-                      Page {safeOrderPage} / {totalOrderPages}
-                    </span>
-                    <button
-                      type="button"
-                      disabled={safeOrderPage >= totalOrderPages}
-                      onClick={() =>
-                        setOrderPage((p) => Math.min(totalOrderPages, p + 1))
-                      }
-                      className="rounded-lg border border-slate-200 px-3 py-1.5 font-bold text-[#3E4F1E] hover:bg-slate-50 disabled:opacity-40"
-                    >
-                      Next
-                    </button>
-                  </div>
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="mt-5 overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="border-b border-slate-200 bg-slate-50 text-slate-500">
+                      <tr>
+                        <th className="px-4 py-3">Rank</th>
+                        <th className="px-4 py-3">C/O Person Name</th>
+                        <th className="px-4 py-3">Orders</th>
+                        <th className="px-4 py-3">Total kg</th>
+                        <th className="px-4 py-3">Verified Amt</th>
+                        <th className="px-4 py-3">Pending Amt</th>
+                        <th className="px-4 py-3">Total Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {careOfList.length === 0 ? (
+                        <tr>
+                          <td
+                            colSpan={7}
+                            className="px-4 py-8 text-center text-slate-400"
+                          >
+                            No C/O referrals recorded yet.
+                          </td>
+                        </tr>
+                      ) : (
+                        careOfList.map((row, idx) => (
+                          <tr
+                            key={row.careOfName}
+                            className="hover:bg-[#FBF9EC]/60"
+                          >
+                            <td className="px-4 py-3 font-heading font-extrabold text-[#3E4F1E]">
+                              #{idx + 1}
+                            </td>
+                            <td className="px-4 py-3 font-bold text-[#3E4F1E]">
+                              {row.careOfName}
+                            </td>
+                            <td className="px-4 py-3">{row.ordersCount}</td>
+                            <td className="px-4 py-3 font-bold text-[#5C732F]">
+                              {row.totalKg} kg
+                            </td>
+                            <td className="px-4 py-3 font-semibold text-emerald-600">
+                              ₹{row.verifiedAmount.toLocaleString("en-IN")}
+                            </td>
+                            <td className="px-4 py-3 font-semibold text-amber-600">
+                              ₹{row.pendingAmount.toLocaleString("en-IN")}
+                            </td>
+                            <td className="px-4 py-3 font-bold text-[#3E4F1E]">
+                              ₹{row.totalAmount.toLocaleString("en-IN")}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
                 </div>
               )}
             </motion.div>
