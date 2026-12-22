@@ -154,17 +154,21 @@ insert into storage.buckets (id, name, public)
 values ('chayappodi-media', 'chayappodi-media', true)
 on conflict (id) do nothing;
 
+drop policy if exists "Public can view chayappodi-media" on storage.objects;
 create policy "Public can view chayappodi-media"
   on storage.objects for select
   to anon, authenticated
   using (bucket_id = 'chayappodi-media');
 
+drop policy if exists "Public can upload payment screenshots" on storage.objects;
 create policy "Public can upload payment screenshots"
   on storage.objects for insert
   to anon, authenticated
   with check (bucket_id = 'chayappodi-media');
 
-create policy "Authenticated admins can delete chayappodi-media"
+drop policy if exists "Authenticated admins can delete chayappodi-media" on storage.objects;
+drop policy if exists "Admins can delete chayappodi-media" on storage.objects;
+create policy "Admins can delete chayappodi-media"
   on storage.objects for delete
-  to authenticated
+  to anon, authenticated
   using (bucket_id = 'chayappodi-media');
