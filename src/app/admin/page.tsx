@@ -115,6 +115,7 @@ export default function AdminPage() {
   const [carouselImages, setCarouselImages] = useState<string[]>([]);
   const [savingSettings, setSavingSettings] = useState(false);
   const [settingsSavedMsg, setSettingsSavedMsg] = useState("");
+  const [actionError, setActionError] = useState("");
 
   // Order filters & screenshot modal
   const [searchTerm, setSearchTerm] = useState("");
@@ -284,6 +285,7 @@ export default function AdminPage() {
     const kg = parseFloat(restockKg);
     if (isNaN(kg) || kg <= 0) return;
     setSavingStock(true);
+    setActionError("");
     try {
       const created = await addStockLog(
         kg,
@@ -293,6 +295,10 @@ export default function AdminPage() {
       setStockLogs((prev) => [created, ...prev]);
       setRestockKg("");
       setRestockNote("");
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "Failed to add stock."
+      );
     } finally {
       setSavingStock(false);
     }
@@ -302,6 +308,7 @@ export default function AdminPage() {
     e.preventDefault();
     setSavingSettings(true);
     setSettingsSavedMsg("");
+    setActionError("");
     try {
       const updated = await updateSettings({
         price_1kg: Number(price1kg) || 500,
@@ -311,8 +318,17 @@ export default function AdminPage() {
         carousel_images: carouselImages,
       });
       setSettings(updated);
+      setPrice1kg(String(updated.price_1kg));
+      setPriceHalfKg(String(updated.price_half_kg));
+      setUpiId(updated.upi_id);
+      setMerchantName(updated.merchant_name);
+      setCarouselImages(updated.carousel_images);
       setSettingsSavedMsg("Settings saved successfully!");
-      setTimeout(() => setSettingsSavedMsg(""), 3000);
+      setTimeout(() => setSettingsSavedMsg(""), 3500);
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "Failed to save settings."
+      );
     } finally {
       setSavingSettings(false);
     }
@@ -323,8 +339,15 @@ export default function AdminPage() {
   ) {
     const file = e.target.files?.[0];
     if (!file) return;
-    const url = await uploadMediaFile(file, "carousel");
-    setCarouselImages((prev) => [...prev, url]);
+    setActionError("");
+    try {
+      const url = await uploadMediaFile(file, "carousel");
+      setCarouselImages((prev) => [...prev, url]);
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "Failed to upload photo."
+      );
+    }
   }
 
   function moveCarouselImage(idx: number, dir: -1 | 1) {
@@ -339,8 +362,15 @@ export default function AdminPage() {
     id: string,
     updates: { payment_status?: PaymentStatus; order_status?: OrderStatus }
   ) {
-    const updated = await updateOrderStatus(id, updates);
-    setOrders((prev) => prev.map((o) => (o.id === id ? updated : o)));
+    setActionError("");
+    try {
+      const updated = await updateOrderStatus(id, updates);
+      setOrders((prev) => prev.map((o) => (o.id === id ? updated : o)));
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "Failed to update order."
+      );
+    }
   }
 
   if (!authenticated) {
@@ -450,6 +480,19 @@ export default function AdminPage() {
           );
         })}
       </div>
+
+      {actionError && (
+        <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
+          <span>{actionError}</span>
+          <button
+            type="button"
+            onClick={() => setActionError("")}
+            className="rounded-lg p-1 hover:bg-rose-100"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
 
       {loadingData ? (
         <div className="py-20 text-center text-sm text-slate-500">

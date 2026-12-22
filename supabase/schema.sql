@@ -56,6 +56,9 @@ create table if not exists public.app_settings (
   updated_at timestamptz not null default now()
 );
 
+-- Ensure admin_pin exists on existing installations
+alter table public.app_settings add column if not exists admin_pin text not null default '2026';
+
 -- Seed default settings
 insert into public.app_settings (id, price_1kg, price_half_kg, upi_id, merchant_name, carousel_images)
 values (
@@ -81,48 +84,67 @@ alter table public.stock_logs enable row level security;
 alter table public.app_settings enable row level security;
 
 -- Orders: Public can read (for leaderboard, stats & order tracking) and insert new orders
+drop policy if exists "Public can read orders" on public.orders;
 create policy "Public can read orders"
   on public.orders for select
   to anon, authenticated
   using (true);
 
+drop policy if exists "Public can create orders" on public.orders;
 create policy "Public can create orders"
   on public.orders for insert
   to anon, authenticated
   with check (true);
 
+drop policy if exists "Authenticated admins can update orders" on public.orders;
+drop policy if exists "Admins can update orders" on public.orders;
 create policy "Admins can update orders"
   on public.orders for update
   to anon, authenticated
   using (true)
   with check (true);
 
+drop policy if exists "Authenticated admins can delete orders" on public.orders;
+drop policy if exists "Admins can delete orders" on public.orders;
 create policy "Admins can delete orders"
   on public.orders for delete
   to anon, authenticated
   using (true);
 
 -- Stock Logs: Public can read current stock; admins can insert/manage
+drop policy if exists "Public can read stock_logs" on public.stock_logs;
 create policy "Public can read stock_logs"
   on public.stock_logs for select
   to anon, authenticated
   using (true);
 
+drop policy if exists "Authenticated admins can insert stock_logs" on public.stock_logs;
+drop policy if exists "Public can log order deductions" on public.stock_logs;
+drop policy if exists "Admins can insert stock_logs" on public.stock_logs;
 create policy "Admins can insert stock_logs"
   on public.stock_logs for insert
   to anon, authenticated
   with check (true);
 
 -- App Settings: Public can read; admins can update
+drop policy if exists "Public can read app_settings" on public.app_settings;
 create policy "Public can read app_settings"
   on public.app_settings for select
   to anon, authenticated
   using (true);
 
+drop policy if exists "Authenticated admins can update app_settings" on public.app_settings;
+drop policy if exists "Admins can update app_settings" on public.app_settings;
 create policy "Admins can update app_settings"
   on public.app_settings for update
   to anon, authenticated
   using (true)
+  with check (true);
+
+drop policy if exists "Admins can insert app_settings" on public.app_settings;
+create policy "Admins can insert app_settings"
+  on public.app_settings for insert
+  to anon, authenticated
   with check (true);
 
 -- ============================================================

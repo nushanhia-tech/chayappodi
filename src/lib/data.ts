@@ -221,26 +221,50 @@ export async function updateSettings(
     return next;
   }
 
-  const { data, error } = await supabase
+  const basePayload = {
+    id: 1,
+    price_1kg: next.price_1kg,
+    price_half_kg: next.price_half_kg,
+    upi_id: next.upi_id,
+    merchant_name: next.merchant_name,
+    carousel_images: next.carousel_images,
+    updated_at: next.updated_at,
+  };
+
+  const payload =
+    updates.admin_pin !== undefined
+      ? { ...basePayload, admin_pin: updates.admin_pin }
+      : basePayload;
+
+  let { data, error } = await supabase
     .from("app_settings")
-    .update({
-      price_1kg: next.price_1kg,
-      price_half_kg: next.price_half_kg,
-      upi_id: next.upi_id,
-      merchant_name: next.merchant_name,
-      carousel_images: next.carousel_images,
-      ...(next.admin_pin ? { admin_pin: next.admin_pin } : {}),
-      updated_at: next.updated_at,
-    })
-    .eq("id", 1)
+    .upsert(payload, { onConflict: "id" })
     .select()
     .single();
 
-  if (error) throw new Error(error.message);
+  if (error && updates.admin_pin !== undefined && error.message.includes("admin_pin")) {
+    const retry = await supabase
+      .from("app_settings")
+      .upsert(basePayload, { onConflict: "id" })
+      .select()
+      .single();
+    data = retry.data;
+    error = retry.error;
+  }
+
+  if (error) {
+    throw new Error(
+      `Failed to save settings (${error.message}). If using Supabase, please re-run supabase/schema.sql in your SQL Editor to update RLS policies.`
+    );
+  }
+
   return {
     ...data,
     price_1kg: Number(data.price_1kg),
     price_half_kg: Number(data.price_half_kg),
+    carousel_images: Array.isArray(data.carousel_images)
+      ? data.carousel_images
+      : next.carousel_images,
   };
 }
 
