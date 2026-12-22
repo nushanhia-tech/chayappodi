@@ -8,17 +8,17 @@ let introPlayedInMemory = false;
 
 export function TeaIntroSplash() {
   const [visible, setVisible] = useState(!introPlayedInMemory);
-  const [phase, setPhase] = useState<"pour" | "zoom" | "dissolve">("pour");
+  const [phase, setPhase] = useState<"pour" | "settle" | "reveal">("pour");
 
   useEffect(() => {
     if (!visible) return;
 
-    const t1 = setTimeout(() => setPhase("zoom"), 1850);
-    const t2 = setTimeout(() => setPhase("dissolve"), 2850);
+    const t1 = setTimeout(() => setPhase("settle"), 1950);
+    const t2 = setTimeout(() => setPhase("reveal"), 2650);
     const t3 = setTimeout(() => {
       introPlayedInMemory = true;
       setVisible(false);
-    }, 3650);
+    }, 3550);
 
     return () => {
       clearTimeout(t1);
@@ -39,17 +39,23 @@ export function TeaIntroSplash() {
           key="tea-intro-overlay"
           initial={{ opacity: 1 }}
           animate={
-            phase === "dissolve"
-              ? { opacity: 0, scale: 1.08 }
-              : { opacity: 1, scale: 1 }
+            phase === "reveal"
+              ? {
+                  opacity: 0,
+                  clipPath: "circle(0% at 50% 54%)",
+                }
+              : {
+                  opacity: 1,
+                  clipPath: "circle(150% at 50% 54%)",
+                }
           }
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-[#FBF6E8] select-none"
+          transition={{ duration: 0.9, ease: [0.65, 0, 0.35, 1] }}
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#FDFBF3] select-none"
         >
-          {/* Warm cozy ambient glow */}
+          {/* Soft warm creamy-gold ambient glow (minimal brown, airy & premium) */}
           <div
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_55%,rgba(226,155,59,0.22),rgba(251,246,232,0.95)_68%)]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_52%,rgba(232,184,56,0.18),rgba(253,251,243,0.96)_65%)]"
             aria-hidden="true"
           />
 
@@ -57,413 +63,400 @@ export function TeaIntroSplash() {
           <button
             type="button"
             onClick={handleSkip}
-            className="absolute right-4 top-4 z-30 rounded-full border border-[#8B4A1D]/25 bg-[#FFFDF7]/85 px-4 py-1.5 font-heading text-xs font-bold text-[#6E3914] shadow-sm backdrop-blur-sm hover:bg-[#8B4A1D] hover:text-white transition sm:right-6 sm:top-6"
+            className="absolute right-4 top-4 z-30 rounded-full border border-[#5C732F]/25 bg-white/90 px-4 py-1.5 font-heading text-xs font-bold text-[#3E4F1E] shadow-sm backdrop-blur-sm hover:bg-[#5C732F] hover:text-white transition sm:right-6 sm:top-6"
           >
             Skip Intro →
           </button>
 
-          {/* Subtle title pill at bottom */}
+          {/* Main Premium Tea Illustration Scene */}
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={
-              phase === "pour"
-                ? { opacity: 1, y: 0 }
-                : { opacity: 0, y: 12 }
+              phase === "reveal"
+                ? { opacity: 0, y: -18, scale: 0.96 }
+                : { opacity: 1, y: 0, scale: 1 }
             }
-            transition={{ duration: 0.45 }}
-            className="pointer-events-none absolute bottom-8 left-1/2 -translate-x-1/2 text-center"
-          >
-            <span className="inline-block rounded-full border border-[#B6692C]/25 bg-[#FFFDF7]/90 px-4 py-1.5 font-heading text-xs font-extrabold tracking-widest uppercase text-[#8B4A1D] shadow-sm">
-              Chayappodi Tea Challenge 3.0
-            </span>
-          </motion.div>
-
-          {/* Main Animated 2D Cartoon Scene */}
-          <motion.div
-            animate={
-              phase === "zoom"
-                ? { scale: 6.2, y: -155 }
-                : phase === "dissolve"
-                ? { scale: 9, y: -220 }
-                : { scale: 1, y: 0 }
-            }
-            transition={{
-              duration: phase === "zoom" ? 1.05 : 0.8,
-              ease: [0.65, 0, 0.35, 1],
-            }}
-            className="relative flex items-center justify-center w-full max-w-[440px] px-4"
-            style={{ transformOrigin: "50% 66%" }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="relative flex w-full max-w-[380px] sm:max-w-[420px] flex-col items-center px-4"
           >
             <svg
-              viewBox="0 0 400 440"
-              className="w-full h-auto overflow-visible drop-shadow-sm"
-              aria-label="Cartoon tea pouring animation"
+              viewBox="0 0 400 400"
+              className="w-full h-auto overflow-visible"
+              aria-label="Premium tea pouring intro animation"
             >
               <defs>
-                {/* Tea liquid gradient */}
-                <linearGradient id="teaGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#E29B3B" />
-                  <stop offset="45%" stopColor="#B6692C" />
-                  <stop offset="100%" stopColor="#7C3F16" />
+                {/* Warm golden-amber tea liquid (not heavy dark brown) */}
+                <radialGradient id="amberTea" cx="50%" cy="45%" r="55%">
+                  <stop offset="0%" stopColor="#F4C16D" />
+                  <stop offset="65%" stopColor="#D68C3B" />
+                  <stop offset="100%" stopColor="#B86B26" />
+                </radialGradient>
+
+                {/* Silky pouring tea ribbon */}
+                <linearGradient id="teaRibbon" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#F7D288" />
+                  <stop offset="55%" stopColor="#DF9541" />
+                  <stop offset="100%" stopColor="#C4772C" />
                 </linearGradient>
 
-                {/* Stream gradient */}
-                <linearGradient id="streamGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#F2C063" />
-                  <stop offset="100%" stopColor="#B6692C" />
+                {/* Soft porcelain shading for pure white cup */}
+                <linearGradient id="porcelainWhite" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#F5F3EC" />
+                  <stop offset="35%" stopColor="#FFFFFF" />
+                  <stop offset="80%" stopColor="#FFFFFF" />
+                  <stop offset="100%" stopColor="#EDE9DE" />
                 </linearGradient>
 
-                {/* Clip path for tea rising inside the cup */}
-                <clipPath id="cupInteriorClip">
-                  <path d="M132 252 L268 252 L256 322 C252 342 232 350 200 350 C168 350 148 342 144 322 Z" />
-                </clipPath>
+                {/* Soft natural steam blur */}
+                <filter id="steamBlur" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="5.5" />
+                </filter>
 
-                {/* Clip path for top rim tea surface during zoom */}
-                <clipPath id="cupRimClip">
-                  <ellipse cx="200" cy="252" rx="68" ry="18" />
+                {/* Clip strictly to the top oval opening of the cup */}
+                <clipPath id="topRimLiquidClip">
+                  <ellipse cx="200" cy="242" rx="64" ry="17" />
                 </clipPath>
               </defs>
 
-              {/* Subtle Chai Spice Accents (Cardamom pods & golden sparkles) */}
-              <motion.g
-                animate={
-                  phase === "pour"
-                    ? { opacity: 0.85, y: [0, -6, 0] }
-                    : { opacity: 0 }
-                }
-                transition={{ duration: 2.4, repeat: Infinity }}
-              >
-                <ellipse
-                  cx="78"
-                  cy="298"
-                  rx="7"
-                  ry="4"
-                  transform="rotate(-25 78 298)"
-                  fill="#6E8438"
-                />
-                <ellipse
-                  cx="322"
-                  cy="318"
-                  rx="6"
-                  ry="3.5"
-                  transform="rotate(20 322 318)"
-                  fill="#6E8438"
-                />
-                <circle cx="95" cy="215" r="3" fill="#E29B3B" />
-                <circle cx="315" cy="240" r="2.5" fill="#E29B3B" />
-              </motion.g>
+              {/* Soft ambient shadow under saucer */}
+              <ellipse
+                cx="200"
+                cy="346"
+                rx="96"
+                ry="12"
+                fill="#5C732F"
+                opacity="0.08"
+              />
 
-              {/* FLOATING CARTOON HAND + TEA KETTLE (Fades away on zoom) */}
+              {/* FLOATING HAND + WHITE & GOLD PORCELAIN TEAPOT */}
               <motion.g
-                initial={{ rotate: 8, x: 18, y: -12, opacity: 0 }}
+                initial={{ rotate: 10, x: 22, y: -14, opacity: 0 }}
                 animate={
                   phase === "pour"
                     ? { rotate: -26, x: 0, y: 0, opacity: 1 }
-                    : { rotate: -14, x: 24, y: -30, opacity: 0 }
+                    : { rotate: -6, x: 28, y: -26, opacity: 0 }
                 }
-                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                style={{ transformOrigin: "265px 115px" }}
+                transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                style={{ transformOrigin: "268px 112px" }}
               >
-                {/* Kettle Body (Flat 2D Cartoon) */}
+                {/* Teapot Body (Warm Creamy White Porcelain with subtle gold trim) */}
                 <path
-                  d="M210 78 C210 60, 295 60, 295 78 L304 148 C306 164, 290 174, 252 174 C214 174, 198 164, 200 148 Z"
-                  fill="#D4843E"
-                  stroke="#6E3914"
-                  strokeWidth="4"
+                  d="M212 82 C212 64, 292 64, 292 82 L300 144 C302 158, 286 168, 252 168 C218 168, 202 158, 204 144 Z"
+                  fill="url(#porcelainWhite)"
+                  stroke="#D9CEB8"
+                  strokeWidth="2.5"
                   strokeLinejoin="round"
                 />
-                {/* Kettle Highlight */}
+                {/* Gold trim band */}
                 <path
-                  d="M216 92 L212 145"
-                  stroke="#F5C97B"
-                  strokeWidth="5"
-                  strokeLinecap="round"
-                  opacity="0.7"
+                  d="M208 144 Q252 154 296 144"
+                  fill="none"
+                  stroke="#E8B838"
+                  strokeWidth="2.5"
+                  opacity="0.85"
                 />
-                {/* Kettle Lid */}
+                {/* Teapot Lid */}
                 <ellipse
                   cx="252"
-                  cy="76"
-                  rx="40"
-                  ry="10"
-                  fill="#F2C063"
-                  stroke="#6E3914"
-                  strokeWidth="3.5"
+                  cy="80"
+                  rx="38"
+                  ry="9"
+                  fill="#FFFFFF"
+                  stroke="#D9CEB8"
+                  strokeWidth="2"
                 />
                 <circle
                   cx="252"
-                  cy="63"
-                  r="7"
-                  fill="#8B4A1D"
-                  stroke="#6E3914"
-                  strokeWidth="3"
+                  cy="68"
+                  r="6"
+                  fill="#E8B838"
                 />
-                {/* Kettle Spout */}
+                {/* Teapot Spout */}
                 <path
-                  d="M204 128 L164 114 C158 112, 155 120, 162 124 L201 146 Z"
-                  fill="#D4843E"
-                  stroke="#6E3914"
-                  strokeWidth="4"
+                  d="M206 124 L168 110 C162 108, 160 116, 166 120 L204 140 Z"
+                  fill="#FFFFFF"
+                  stroke="#D9CEB8"
+                  strokeWidth="2.5"
                   strokeLinejoin="round"
                 />
-                {/* Kettle Handle */}
+                {/* Teapot Handle */}
                 <path
-                  d="M298 92 C334 92, 336 146, 298 148"
+                  d="M294 92 C328 92, 330 140, 294 142"
                   fill="none"
-                  stroke="#6E3914"
+                  stroke="#E5DEC9"
                   strokeWidth="7"
                   strokeLinecap="round"
                 />
 
-                {/* Stylized Floating Cartoon Hand gripping handle (No arm/body) */}
+                {/* Neat Stylized Floating Hand (no arm/body) */}
                 <g>
-                  {/* Palm / Back of hand */}
                   <rect
-                    x="306"
+                    x="303"
                     y="94"
-                    width="36"
-                    height="42"
-                    rx="16"
-                    fill="#F3C19D"
-                    stroke="#6E3914"
-                    strokeWidth="3.5"
+                    width="34"
+                    height="38"
+                    rx="15"
+                    fill="#F7D3BA"
+                    stroke="#D6A484"
+                    strokeWidth="2"
                   />
-                  {/* Thumb */}
                   <rect
-                    x="298"
+                    x="296"
                     y="88"
-                    width="18"
-                    height="12"
-                    rx="6"
-                    fill="#F3C19D"
-                    stroke="#6E3914"
-                    strokeWidth="3"
+                    width="17"
+                    height="10"
+                    rx="5"
+                    fill="#F7D3BA"
+                    stroke="#D6A484"
+                    strokeWidth="1.8"
                   />
-                  {/* Curled Fingers */}
                   <line
-                    x1="312"
+                    x1="310"
                     y1="108"
-                    x2="328"
+                    x2="325"
                     y2="108"
-                    stroke="#6E3914"
-                    strokeWidth="2.5"
+                    stroke="#D6A484"
+                    strokeWidth="1.8"
                     strokeLinecap="round"
                   />
                   <line
-                    x1="312"
-                    y1="120"
-                    x2="328"
-                    y2="120"
-                    stroke="#6E3914"
-                    strokeWidth="2.5"
+                    x1="310"
+                    y1="118"
+                    x2="325"
+                    y2="118"
+                    stroke="#D6A484"
+                    strokeWidth="1.8"
                     strokeLinecap="round"
                   />
                 </g>
               </motion.g>
 
-              {/* POURING TEA STREAM */}
+              {/* SILKY GOLDEN-AMBER TEA POURING STREAM (Into top rim only) */}
               <motion.path
-                d="M198 156 Q196 205 198 256"
+                d="M198 148 Q197 196 199 243"
                 fill="none"
-                stroke="url(#streamGrad)"
-                strokeWidth="9"
+                stroke="url(#teaRibbon)"
+                strokeWidth="7.5"
                 strokeLinecap="round"
                 initial={{ pathLength: 0, opacity: 0 }}
                 animate={
                   phase === "pour"
                     ? {
                         pathLength: [0, 1, 1],
-                        opacity: [0, 1, 1],
-                        strokeWidth: [7, 10, 8],
+                        opacity: [0, 0.95, 0.95],
+                        strokeWidth: [5.5, 8, 6.5],
                       }
                     : { pathLength: 0, opacity: 0 }
                 }
                 transition={{
-                  duration: 1.5,
-                  times: [0, 0.25, 1],
+                  duration: 1.7,
+                  times: [0, 0.2, 1],
                   ease: "easeInOut",
                 }}
               />
 
-              {/* SAUCER */}
+              {/* PURE WHITE PORCELAIN SAUCER */}
               <ellipse
                 cx="200"
-                cy="354"
-                rx="96"
-                ry="18"
-                fill="#FFFDF7"
-                stroke="#6E3914"
-                strokeWidth="4"
+                cy="336"
+                rx="94"
+                ry="17"
+                fill="#FFFFFF"
+                stroke="#E4DEC9"
+                strokeWidth="2.5"
               />
               <ellipse
                 cx="200"
-                cy="353"
-                rx="62"
-                ry="9"
-                fill="#F0E4CC"
+                cy="335"
+                rx="60"
+                ry="8"
+                fill="#F5F1E6"
               />
 
-              {/* CUTE CARTOON TEA CUP (Chaya Cup) */}
+              {/* PURE WHITE PORCELAIN TEA CUP (Never changes color!) */}
               <g>
-                {/* Cup Handle */}
+                {/* Cup Handle (Pure White) */}
                 <path
-                  d="M266 266 C298 266, 298 318, 258 318"
+                  d="M266 256 C298 256, 298 308, 256 308"
                   fill="none"
-                  stroke="#FFFDF7"
-                  strokeWidth="12"
+                  stroke="#FFFFFF"
+                  strokeWidth="11"
                   strokeLinecap="round"
                 />
                 <path
-                  d="M266 266 C298 266, 298 318, 258 318"
+                  d="M266 256 C298 256, 298 308, 256 308"
                   fill="none"
-                  stroke="#6E3914"
-                  strokeWidth="4"
+                  stroke="#E4DEC9"
+                  strokeWidth="2.5"
                   strokeLinecap="round"
                 />
 
-                {/* Cup Outer Body */}
+                {/* Cup Outer Body (Always Crisp White Porcelain) */}
                 <path
-                  d="M128 250 L272 250 L260 324 C255 346, 234 354, 200 354 C166 354, 145 346, 140 324 Z"
-                  fill="#FFFDF7"
-                  stroke="#6E3914"
-                  strokeWidth="4"
+                  d="M130 242 L270 242 L258 312 C253 332, 232 340, 200 340 C168 340, 147 332, 142 312 Z"
+                  fill="url(#porcelainWhite)"
+                  stroke="#E4DEC9"
+                  strokeWidth="2.5"
                   strokeLinejoin="round"
                 />
 
-                {/* Rising Tea Liquid inside Cup */}
-                <g clipPath="url(#cupInteriorClip)">
-                  <motion.rect
-                    x="125"
-                    width="150"
-                    height="120"
-                    fill="url(#teaGrad)"
-                    initial={{ y: 355 }}
-                    animate={
-                      phase === "pour"
-                        ? { y: 256 }
-                        : { y: 250 }
-                    }
-                    transition={{ duration: 1.7, ease: [0.22, 1, 0.36, 1] }}
+                {/* Subtle Olive & Gold Tea Leaf Emblem on the White Cup */}
+                <g transform="translate(200, 293)" opacity="0.85">
+                  <path
+                    d="M-8 3 C-8 -5, 2 -9, 9 -7 C9 1, 1 9, -8 3 Z"
+                    fill="#5C732F"
+                  />
+                  <path
+                    d="M-6 2 Q1 -2 7 -5"
+                    stroke="#F2C94C"
+                    strokeWidth="1.2"
+                    fill="none"
                   />
                 </g>
 
-                {/* Cute Minimalist Cup Rim */}
+                {/* Cup Top Inner Porcelain Rim */}
                 <ellipse
                   cx="200"
-                  cy="252"
-                  rx="72"
+                  cy="242"
+                  rx="70"
                   ry="19"
-                  fill="#F3E5CE"
-                  stroke="#6E3914"
-                  strokeWidth="4"
+                  fill="#F7F4EB"
+                  stroke="#E8B838"
+                  strokeWidth="2"
                 />
 
-                {/* Top Tea Surface + Rippling Swirls (fills screen during zoom!) */}
-                <g clipPath="url(#cupRimClip)">
+                {/* Tea Liquid Strictly Inside the Top Rim Opening */}
+                <g clipPath="url(#topRimLiquidClip)">
                   <motion.ellipse
                     cx="200"
-                    cy="254"
-                    rx="69"
-                    ry="17"
-                    fill="url(#teaGrad)"
-                    initial={{ opacity: 0.2 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 1.2 }}
+                    cy="245"
+                    fill="url(#amberTea)"
+                    initial={{ rx: 14, ry: 4, opacity: 0 }}
+                    animate={
+                      phase === "pour"
+                        ? { rx: 64, ry: 17, opacity: 1 }
+                        : { rx: 64, ry: 17, opacity: 1 }
+                    }
+                    transition={{ duration: 1.75, ease: [0.22, 1, 0.36, 1] }}
                   />
 
-                  {/* Concentric Rippling Waves & Creamy Chai Swirls */}
+                  {/* Gentle Golden Ripple on Tea Surface */}
                   <motion.ellipse
                     cx="200"
-                    cy="254"
-                    rx="18"
-                    ry="5"
-                    fill="none"
-                    stroke="#F5C97B"
-                    strokeWidth="2"
-                    animate={{
-                      rx: [10, 58],
-                      ry: [3, 14],
-                      opacity: [0.9, 0],
-                    }}
-                    transition={{
-                      duration: 1.2,
-                      repeat: Infinity,
-                      ease: "easeOut",
-                    }}
-                  />
-                  <motion.ellipse
-                    cx="200"
-                    cy="254"
-                    rx="12"
-                    ry="3"
+                    cy="244"
                     fill="none"
                     stroke="#FFFDF7"
-                    strokeWidth="1.6"
+                    strokeWidth="1.5"
                     animate={{
-                      rx: [8, 48],
-                      ry: [2, 12],
-                      opacity: [0.85, 0],
+                      rx: [8, 52],
+                      ry: [2, 13],
+                      opacity: [0.75, 0],
                     }}
                     transition={{
-                      duration: 1.2,
-                      delay: 0.55,
+                      duration: 1.4,
                       repeat: Infinity,
                       ease: "easeOut",
                     }}
-                  />
-                  <motion.path
-                    d="M175 254 Q195 247 215 254 T242 253"
-                    fill="none"
-                    stroke="#F5C97B"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    opacity="0.65"
-                    animate={{
-                      rotate: [0, 360],
-                    }}
-                    transition={{
-                      duration: 4,
-                      repeat: Infinity,
-                      ease: "linear",
-                    }}
-                    style={{ transformOrigin: "200px 254px" }}
                   />
                 </g>
               </g>
 
-              {/* GENTLE SWIRLING STEAM RISING FROM HOT TEA */}
-              <motion.g
-                animate={phase === "pour" ? { opacity: 1 } : { opacity: 0 }}
-                transition={{ duration: 0.4 }}
-              >
+              {/* NATURAL ORGANIC DRIFTING STEAM (Soft blurred wisps, gentle sway) */}
+              <g filter="url(#steamBlur)">
                 {[
-                  { d: "M176 238 Q166 218 180 198 Q192 180 178 162", delay: 0 },
-                  { d: "M202 234 Q214 212 198 192 Q186 172 204 152", delay: 0.45 },
-                  { d: "M226 238 Q236 218 222 198 Q212 182 226 166", delay: 0.9 },
-                ].map((steam, i) => (
-                  <motion.path
-                    key={i}
-                    d={steam.d}
-                    fill="none"
-                    stroke="#FFFDF7"
-                    strokeWidth="3.5"
-                    strokeLinecap="round"
-                    initial={{ pathLength: 0, opacity: 0, y: 8 }}
+                  {
+                    cx: 184,
+                    cy: 222,
+                    rx: 12,
+                    ry: 20,
+                    dx: [-4, 7, -3],
+                    delay: 0.2,
+                    dur: 2.6,
+                  },
+                  {
+                    cx: 202,
+                    cy: 218,
+                    rx: 15,
+                    ry: 24,
+                    dx: [5, -6, 4],
+                    delay: 0.65,
+                    dur: 2.9,
+                  },
+                  {
+                    cx: 218,
+                    cy: 224,
+                    rx: 11,
+                    ry: 18,
+                    dx: [-3, 6, -4],
+                    delay: 1.05,
+                    dur: 2.5,
+                  },
+                ].map((w, idx) => (
+                  <motion.ellipse
+                    key={idx}
+                    cx={w.cx}
+                    cy={w.cy}
+                    rx={w.rx}
+                    ry={w.ry}
+                    fill="#FFFFFF"
+                    initial={{ opacity: 0, y: 12, scale: 0.7 }}
                     animate={{
-                      pathLength: [0, 1, 0.8],
-                      opacity: [0, 0.8, 0],
-                      y: [8, -14, -28],
+                      opacity: [0, 0.65, 0.45, 0],
+                      y: [10, -28, -68, -105],
+                      x: w.dx,
+                      scale: [0.75, 1.1, 1.45, 1.75],
                     }}
                     transition={{
-                      duration: 2.0,
-                      delay: steam.delay,
+                      duration: w.dur,
+                      delay: w.delay,
                       repeat: Infinity,
                       ease: "easeInOut",
                     }}
                   />
                 ))}
-              </motion.g>
+              </g>
+
+              {/* Subtle Expanding Tea-Aroma Aura Rings during Settle Phase */}
+              {phase !== "pour" && (
+                <>
+                  <motion.ellipse
+                    cx="200"
+                    cy="244"
+                    fill="none"
+                    stroke="#E8B838"
+                    strokeWidth="2"
+                    initial={{ rx: 64, ry: 18, opacity: 0.7 }}
+                    animate={{ rx: 220, ry: 90, opacity: 0 }}
+                    transition={{ duration: 1.1, ease: "easeOut" }}
+                  />
+                  <motion.ellipse
+                    cx="200"
+                    cy="244"
+                    fill="none"
+                    stroke="#5C732F"
+                    strokeWidth="1.5"
+                    initial={{ rx: 64, ry: 18, opacity: 0.5 }}
+                    animate={{ rx: 260, ry: 110, opacity: 0 }}
+                    transition={{ duration: 1.2, delay: 0.15, ease: "easeOut" }}
+                  />
+                </>
+              )}
             </svg>
+
+            {/* Elegant Editorial Caption */}
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.25, duration: 0.6 }}
+              className="-mt-4 text-center"
+            >
+              <p className="font-malayalam text-sm font-bold text-[#5C732F] sm:text-base">
+                നൂറുൽ ഹിദായ ചായപ്പൊടി ചലഞ്ച് 3.0
+              </p>
+              <p className="mt-0.5 font-heading text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8E7A55]">
+                Brewing Hope Together
+              </p>
+            </motion.div>
           </motion.div>
         </motion.div>
       )}
