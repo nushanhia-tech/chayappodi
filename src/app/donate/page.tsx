@@ -76,6 +76,8 @@ export default function DonatePage() {
   const [screenshotFile, setScreenshotFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const [launchedUpiApp, setLaunchedUpiApp] = useState(false);
+  const [returnedFromUpi, setReturnedFromUpi] = useState(false);
 
   // Confirmation state
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
@@ -195,8 +197,26 @@ export default function DonatePage() {
     if (!validateForm()) return;
     setPendingOrderCode(generateOrderCode());
     setSubmitError("");
+    setLaunchedUpiApp(false);
+    setReturnedFromUpi(false);
     setShowPayModal(true);
   }
+
+  // Detect when user returns to browser after paying in UPI app
+  useEffect(() => {
+    if (!showPayModal || !launchedUpiApp) return;
+    function onReturn() {
+      if (document.visibilityState === "visible") {
+        setReturnedFromUpi(true);
+      }
+    }
+    document.addEventListener("visibilitychange", onReturn);
+    window.addEventListener("focus", onReturn);
+    return () => {
+      document.removeEventListener("visibilitychange", onReturn);
+      window.removeEventListener("focus", onReturn);
+    };
+  }, [showPayModal, launchedUpiApp]);
 
   async function handlePayLater() {
     if (!validateForm()) return;
@@ -237,23 +257,12 @@ export default function DonatePage() {
     settings.merchant_name
   )}&am=${totalAmount}&cu=INR&tn=${encodeURIComponent(pendingOrderCode)}`;
 
-  async function handleConfirmOrder(e: React.FormEvent) {
-    e.preventDefault();
+  async function submitOrderWithScreenshot(file: File) {
     setSubmitError("");
     const cleanUtr = utrNumber.trim();
-    if (!/^[a-zA-Z0-9]{12}$/.test(cleanUtr)) {
-      setSubmitError(
-        "Please enter a valid 12-digit UTR / Transaction Reference Number."
-      );
-      return;
-    }
-
     setSubmitting(true);
     try {
-      let screenshotUrl: string | null = null;
-      if (screenshotFile) {
-        screenshotUrl = await uploadMediaFile(screenshotFile, "screenshots");
-      }
+      const screenshotUrl = await uploadMediaFile(file, "screenshots");
 
       const created = await createOrder({
         order_code: pendingOrderCode,
@@ -270,7 +279,7 @@ export default function DonatePage() {
         total_kg: totalKg,
         extra_donation: extraDonationNum,
         total_amount: totalAmount,
-        utr_number: cleanUtr,
+        utr_number: cleanUtr || null,
         screenshot_url: screenshotUrl,
       });
 
@@ -283,6 +292,15 @@ export default function DonatePage() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  async function handleConfirmOrder(e: React.FormEvent) {
+    e.preventDefault();
+    if (!screenshotFile) {
+      setSubmitError("Please upload your payment screenshot to confirm.");
+      return;
+    }
+    await submitOrderWithScreenshot(screenshotFile);
   }
 
   function handleCopyOrderId() {
@@ -850,6 +868,7 @@ export default function DonatePage() {
                 <div className="mt-4">
                   <a
                     href={upiDeepLink}
+                    onClick={() => setLaunchedUpiApp(true)}
                     className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#5C732F] px-5 py-3.5 font-heading text-sm font-bold text-white shadow hover:bg-[#4A5D23] transition"
                   >
                     <ExternalLink className="h-4 w-4 text-[#F2C94C]" />
@@ -858,46 +877,55 @@ export default function DonatePage() {
                 </div>
               </div>
 
+              {returnedFromUpi && (
+                <div className="mt-4 rounded-2xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-center text-xs font-bold text-emerald-800">
+                  Returned from UPI App! Upload your payment screenshot below to automatically submit your order.
+                </div>
+              )}
+
               <form
                 onSubmit={handleConfirmOrder}
                 className="mt-6 space-y-4 border-t border-[#5C732F]/15 pt-5"
               >
                 <div>
                   <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#3E4F1E]">
-                    12-Digit UTR / Transaction Reference{" "}
+                    Upload Payment Screenshot{" "}
                     <span className="text-[#E05A47]">*</span>
                   </label>
-                  <input
-                    type="text"
-                    required
-                    maxLength={12}
-                    value={utrNumber}
-                    onChange={(e) => setUtrNumber(e.target.value.trim())}
-                    placeholder="e.g. 412899012345"
-                    className="w-full rounded-xl border border-[#5C732F]/35 bg-white px-4 py-3 text-sm font-mono text-[#2D3B14] outline-none focus:border-[#5C732F]"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#3E4F1E]">
-                    Upload Payment Screenshot (Optional)
-                  </label>
-                  <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#5C732F]/40 bg-white px-4 py-3 text-xs font-semibold text-[#4A5D23] hover:border-[#5C732F] transition">
+                  <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#5C732F]/45 bg-white px-4 py-3.5 text-xs font-semibold text-[#4A5D23] hover:border-[#5C732F] transition">
                     <Upload className="h-4 w-4 text-[#5C732F]" />
                     <span className="truncate">
                       {screenshotFile
                         ? screenshotFile.name
-                        : "Choose screenshot image"}
+                        : "Tap to upload payment screenshot (Required)"}
                     </span>
                     <input
                       type="file"
                       accept="image/*"
-                      onChange={(e) =>
-                        setScreenshotFile(e.target.files?.[0] ?? null)
-                      }
+                      onChange={(e) => {
+                        const file = e.target.files?.[0] ?? null;
+                        setScreenshotFile(file);
+                        if (file && (returnedFromUpi || launchedUpiApp)) {
+                          void submitOrderWithScreenshot(file);
+                        }
+                      }}
                       className="hidden"
                     />
                   </label>
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#3E4F1E]">
+                    Transaction ID / UTR (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={24}
+                    value={utrNumber}
+                    onChange={(e) => setUtrNumber(e.target.value.trim())}
+                    placeholder="Optional UTR / Transaction Reference"
+                    className="w-full rounded-xl border border-[#5C732F]/35 bg-white px-4 py-3 text-base sm:text-sm font-mono text-[#2D3B14] outline-none focus:border-[#5C732F]"
+                  />
                 </div>
 
                 {submitError && (
