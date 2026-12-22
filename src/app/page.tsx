@@ -15,6 +15,7 @@ import {
   Users,
 } from "lucide-react";
 import { TeaParticles } from "@/components/TeaParticles";
+import { TeaIntroSplash } from "@/components/TeaIntroSplash";
 import { AnimatedCounter } from "@/components/AnimatedCounter";
 import { fetchPublicImpactAndLeaderboard } from "@/lib/data";
 import type { ContributorRank } from "@/types/database";
@@ -79,6 +80,7 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col">
+      <TeaIntroSplash />
       {/* FULL-SCREEN FIRST PAGE POSTER MATCHING USER DESIGN */}
       <section className="relative flex min-h-[100dvh] flex-col justify-between overflow-hidden hex-pattern px-4 py-6 sm:px-8 sm:py-10">
         <TeaParticles />
