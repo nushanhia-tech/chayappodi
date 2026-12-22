@@ -16,13 +16,8 @@ import {
 } from "lucide-react";
 import { TeaParticles } from "@/components/TeaParticles";
 import { AnimatedCounter } from "@/components/AnimatedCounter";
-import {
-  computeContributorLeaderboard,
-  computeImpactStats,
-  fetchOrders,
-  fetchStockLogs,
-} from "@/lib/data";
-import type { ContributorRank, ImpactStats } from "@/types/database";
+import { fetchPublicImpactAndLeaderboard } from "@/lib/data";
+import type { ContributorRank } from "@/types/database";
 
 function WavyDivider() {
   return (
@@ -49,13 +44,9 @@ function WavyDivider() {
 }
 
 export default function HomePage() {
-  const [stats, setStats] = useState<ImpactStats>({
+  const [stats, setStats] = useState({
     totalKgDonated: 0,
     totalContributors: 0,
-    currentStockKg: 0,
-    totalOrders: 0,
-    totalCollectedAmount: 0,
-    pendingAmount: 0,
   });
   const [leaderboard, setLeaderboard] = useState<ContributorRank[]>([]);
   const [visibleRanks, setVisibleRanks] = useState(50);
@@ -65,13 +56,13 @@ export default function HomePage() {
     let active = true;
     async function load() {
       try {
-        const [orders, stockLogs] = await Promise.all([
-          fetchOrders(),
-          fetchStockLogs(),
-        ]);
+        const res = await fetchPublicImpactAndLeaderboard();
         if (!active) return;
-        setStats(computeImpactStats(orders, stockLogs));
-        setLeaderboard(computeContributorLeaderboard(orders));
+        setStats({
+          totalKgDonated: res.totalKgDonated,
+          totalContributors: res.totalContributors,
+        });
+        setLeaderboard(res.leaderboard);
       } finally {
         if (active) setLoading(false);
       }

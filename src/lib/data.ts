@@ -274,21 +274,32 @@ export async function fetchOrders(): Promise<Order[]> {
     return readLocal<Order[]>(LS_KEYS.orders, DEMO_ORDERS);
   }
 
-  const allRows: Record<string, unknown>[] = [];
   const pageSize = 1000;
-  let from = 0;
+  const first = await supabase
+    .from("orders")
+    .select("*", { count: "exact" })
+    .order("created_at", { ascending: false })
+    .range(0, pageSize - 1);
 
-  while (true) {
-    const { data, error } = await supabase
-      .from("orders")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .range(from, from + pageSize - 1);
+  if (first.error || !first.data) return [];
+  const allRows: Record<string, unknown>[] = [...first.data];
+  const total = first.count ?? allRows.length;
 
-    if (error || !data || data.length === 0) break;
-    allRows.push(...data);
-    if (data.length < pageSize) break;
-    from += pageSize;
+  if (total > pageSize) {
+    const promises = [];
+    for (let from = pageSize; from < total; from += pageSize) {
+      promises.push(
+        supabase
+          .from("orders")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .range(from, from + pageSize - 1)
+      );
+    }
+    const results = await Promise.all(promises);
+    for (const res of results) {
+      if (res.data) allRows.push(...res.data);
+    }
   }
 
   return allRows.map((row) => ({
@@ -298,6 +309,109 @@ export async function fetchOrders(): Promise<Order[]> {
     total_kg: Number(row.total_kg),
     total_amount: Number(row.total_amount),
   }));
+}
+
+export async function fetchPublicImpactAndLeaderboard(): Promise<{
+  totalKgDonated: number;
+  totalContributors: number;
+  leaderboard: ContributorRank[];
+}> {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    const orders = readLocal<Order[]>(LS_KEYS.orders, DEMO_ORDERS);
+    const stats = computeImpactStats(orders, []);
+    return {
+      totalKgDonated: stats.totalKgDonated,
+      totalContributors: stats.totalContributors,
+      leaderboard: computeContributorLeaderboard(orders),
+    };
+  }
+
+  const pageSize = 1000;
+  const cols = "name, place, phone, total_kg, total_amount, payment_status";
+  const first = await supabase
+    .from("orders")
+    .select(cols, { count: "exact" })
+    .neq("payment_status", "rejected")
+    .range(0, pageSize - 1);
+
+  if (first.error || !first.data) {
+    return { totalKgDonated: 0, totalContributors: 0, leaderboard: [] };
+  }
+
+  const rows: {
+    name: string;
+    place: string;
+    phone: string;
+    total_kg: number;
+    total_amount: number;
+  }[] = first.data.map((r) => ({
+    name: String(r.name),
+    place: String(r.place),
+    phone: String(r.phone),
+    total_kg: Number(r.total_kg),
+    total_amount: Number(r.total_amount),
+  }));
+
+  const total = first.count ?? rows.length;
+  if (total > pageSize) {
+    const promises = [];
+    for (let from = pageSize; from < total; from += pageSize) {
+      promises.push(
+        supabase
+          .from("orders")
+          .select(cols)
+          .neq("payment_status", "rejected")
+          .range(from, from + pageSize - 1)
+      );
+    }
+    const results = await Promise.all(promises);
+    for (const res of results) {
+      if (res.data) {
+        for (const r of res.data) {
+          rows.push({
+            name: String(r.name),
+            place: String(r.place),
+            phone: String(r.phone),
+            total_kg: Number(r.total_kg),
+            total_amount: Number(r.total_amount),
+          });
+        }
+      }
+    }
+  }
+
+  let totalKgDonated = 0;
+  const uniquePhones = new Set<string>();
+  const map = new Map<string, ContributorRank>();
+
+  for (const r of rows) {
+    totalKgDonated += r.total_kg;
+    uniquePhones.add(r.phone.replace(/\D/g, "") || r.name.toLowerCase());
+    const key = `${r.name.trim().toLowerCase()}__${r.phone.trim()}`;
+    const existing = map.get(key);
+    if (existing) {
+      existing.totalKg += r.total_kg;
+      existing.totalAmount += r.total_amount;
+      existing.ordersCount += 1;
+    } else {
+      map.set(key, {
+        name: r.name.trim(),
+        place: r.place.trim(),
+        totalKg: r.total_kg,
+        totalAmount: r.total_amount,
+        ordersCount: 1,
+      });
+    }
+  }
+
+  return {
+    totalKgDonated: Number(totalKgDonated.toFixed(2)),
+    totalContributors: uniquePhones.size,
+    leaderboard: Array.from(map.values()).sort(
+      (a, b) => b.totalKg - a.totalKg || b.totalAmount - a.totalAmount
+    ),
+  };
 }
 
 export async function fetchCareOfSuggestionsList(): Promise<string[]> {
