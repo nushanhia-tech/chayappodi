@@ -77,8 +77,13 @@ select 250, 'restock', 'Initial Programme Opening Stock'
 where not exists (select 1 from public.stock_logs);
 
 -- ============================================================
--- Row Level Security (RLS) Policies
+-- Table Grants & Row Level Security (RLS) Policies
 -- ============================================================
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on table public.orders to anon, authenticated;
+grant select, insert, update, delete on table public.stock_logs to anon, authenticated;
+grant select, insert, update, delete on table public.app_settings to anon, authenticated;
+
 alter table public.orders enable row level security;
 alter table public.stock_logs enable row level security;
 alter table public.app_settings enable row level security;
