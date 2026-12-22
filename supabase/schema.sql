@@ -20,6 +20,7 @@ create table if not exists public.orders (
   qty_1kg integer not null default 0 check (qty_1kg >= 0),
   qty_half_kg integer not null default 0 check (qty_half_kg >= 0),
   total_kg numeric(10, 2) not null default 0,
+  extra_donation numeric(12, 2) not null default 0,
   total_amount numeric(12, 2) not null default 0,
   utr_number text,
   screenshot_url text,
@@ -27,6 +28,8 @@ create table if not exists public.orders (
   order_status text not null default 'received' check (order_status in ('received', 'packed', 'shipped', 'delivered')),
   created_at timestamptz not null default now()
 );
+
+alter table public.orders add column if not exists extra_donation numeric(12, 2) not null default 0;
 
 create index if not exists idx_orders_order_code on public.orders (order_code);
 create index if not exists idx_orders_phone on public.orders (phone);

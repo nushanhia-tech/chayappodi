@@ -16,6 +16,7 @@ export interface Order {
   qty_1kg: number;
   qty_half_kg: number;
   total_kg: number;
+  extra_donation?: number;
   total_amount: number;
   utr_number: string | null;
   screenshot_url: string | null;

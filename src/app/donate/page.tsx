@@ -65,6 +65,7 @@ export default function DonatePage() {
 
   const [qty1kg, setQty1kg] = useState(1);
   const [qtyHalfKg, setQtyHalfKg] = useState(0);
+  const [extraDonation, setExtraDonation] = useState("");
 
   const [formError, setFormError] = useState("");
 
@@ -104,9 +105,12 @@ export default function DonatePage() {
     return () => clearInterval(timer);
   }, [images.length]);
 
+  const extraDonationNum = Math.max(0, Number(extraDonation) || 0);
   const totalKg = Number((qty1kg * 1 + qtyHalfKg * 0.5).toFixed(2));
   const totalAmount =
-    qty1kg * settings.price_1kg + qtyHalfKg * settings.price_half_kg;
+    qty1kg * settings.price_1kg +
+    qtyHalfKg * settings.price_half_kg +
+    extraDonationNum;
 
   async function handleUseCurrentLocation() {
     if (!navigator.geolocation) {
@@ -177,8 +181,10 @@ export default function DonatePage() {
       setFormError("Please enter the Care Of (C/O) person's name.");
       return false;
     }
-    if (qty1kg === 0 && qtyHalfKg === 0) {
-      setFormError("Please select at least one packet (1 kg or 0.5 kg).");
+    if (qty1kg === 0 && qtyHalfKg === 0 && extraDonationNum <= 0) {
+      setFormError(
+        "Please select at least one packet (1 kg or 0.5 kg) or enter an extra donation."
+      );
       return false;
     }
     return true;
@@ -210,6 +216,7 @@ export default function DonatePage() {
         qty_1kg: qty1kg,
         qty_half_kg: qtyHalfKg,
         total_kg: totalKg,
+        extra_donation: extraDonationNum,
         total_amount: totalAmount,
         utr_number: "PAY_LATER",
         screenshot_url: null,
@@ -261,6 +268,7 @@ export default function DonatePage() {
         qty_1kg: qty1kg,
         qty_half_kg: qtyHalfKg,
         total_kg: totalKg,
+        extra_donation: extraDonationNum,
         total_amount: totalAmount,
         utr_number: cleanUtr,
         screenshot_url: screenshotUrl,
@@ -692,10 +700,60 @@ export default function DonatePage() {
             </div>
           </div>
 
+          {/* Extra Donation */}
+          <div>
+            <label className="mb-1 block text-xs font-bold text-[#3E4F1E]">
+              Extra Donation (Optional)
+            </label>
+            <div className="flex flex-col gap-2 rounded-xl border border-[#5C732F]/40 bg-white px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-2 flex-1">
+                <span className="font-heading text-base font-extrabold text-[#5C732F]">
+                  ₹
+                </span>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  value={extraDonation}
+                  onChange={(e) => setExtraDonation(e.target.value)}
+                  placeholder="Enter extra donation amount"
+                  className="w-full bg-transparent text-base sm:text-sm font-semibold text-[#2D3B14] outline-none"
+                />
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {[100, 500, 1000].map((amt) => (
+                  <button
+                    key={amt}
+                    type="button"
+                    onClick={() =>
+                      setExtraDonation(String((Number(extraDonation) || 0) + amt))
+                    }
+                    className="rounded-full border border-[#5C732F]/25 bg-[#FBF9EC] px-2.5 py-1 text-[11px] font-bold text-[#3E4F1E] hover:bg-[#5C732F] hover:text-white transition"
+                  >
+                    +₹{amt}
+                  </button>
+                ))}
+                {extraDonationNum > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setExtraDonation("")}
+                    className="rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-600"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
           {/* Total Amount Box */}
           <div>
             <label className="mb-1 block text-xs font-bold text-[#3E4F1E]">
-              Total Amount ({totalKg} kg)
+              Total Amount ({totalKg} kg
+              {extraDonationNum > 0
+                ? ` + ₹${extraDonationNum.toLocaleString("en-IN")} extra`
+                : ""}
+              )
             </label>
             <div className="flex items-center justify-between rounded-xl border border-[#5C732F]/45 bg-white px-4 py-3">
               <span className="text-xs font-semibold text-[#5C732F]">

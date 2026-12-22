@@ -542,6 +542,7 @@ export interface CreateOrderInput {
   qty_1kg: number;
   qty_half_kg: number;
   total_kg: number;
+  extra_donation?: number;
   total_amount: number;
   utr_number: string | null;
   screenshot_url: string | null;
@@ -567,6 +568,7 @@ export async function createOrder(input: CreateOrderInput): Promise<Order> {
       qty_1kg: input.qty_1kg,
       qty_half_kg: input.qty_half_kg,
       total_kg: input.total_kg,
+      extra_donation: input.extra_donation ?? 0,
       total_amount: input.total_amount,
       utr_number: input.utr_number?.trim() || null,
       screenshot_url: input.screenshot_url,
@@ -575,52 +577,69 @@ export async function createOrder(input: CreateOrderInput): Promise<Order> {
       created_at: new Date().toISOString(),
     };
     writeLocal(LS_KEYS.orders, [created, ...orders]);
-    await addStockLog(
-      -input.total_kg,
-      "order_deduction",
-      `Order ${orderCode} (${input.total_kg} kg)`
-    );
+    if (input.total_kg > 0) {
+      await addStockLog(
+        -input.total_kg,
+        "order_deduction",
+        `Order ${orderCode} (${input.total_kg} kg)`
+      );
+    }
     return created;
   }
 
-  const { data, error } = await supabase
+  const baseInsert = {
+    order_code: orderCode,
+    name: input.name.trim(),
+    address: input.address.trim(),
+    phone: input.phone.trim(),
+    place: input.place.trim(),
+    latitude: input.latitude,
+    longitude: input.longitude,
+    is_care_of: input.is_care_of,
+    care_of_name: input.is_care_of ? input.care_of_name?.trim() || null : null,
+    qty_1kg: input.qty_1kg,
+    qty_half_kg: input.qty_half_kg,
+    total_kg: input.total_kg,
+    total_amount: input.total_amount,
+    utr_number: input.utr_number?.trim() || null,
+    screenshot_url: input.screenshot_url,
+    payment_status: "pending",
+    order_status: "received",
+  };
+
+  let { data, error } = await supabase
     .from("orders")
-    .insert({
-      order_code: orderCode,
-      name: input.name.trim(),
-      address: input.address.trim(),
-      phone: input.phone.trim(),
-      place: input.place.trim(),
-      latitude: input.latitude,
-      longitude: input.longitude,
-      is_care_of: input.is_care_of,
-      care_of_name: input.is_care_of ? input.care_of_name?.trim() || null : null,
-      qty_1kg: input.qty_1kg,
-      qty_half_kg: input.qty_half_kg,
-      total_kg: input.total_kg,
-      total_amount: input.total_amount,
-      utr_number: input.utr_number?.trim() || null,
-      screenshot_url: input.screenshot_url,
-      payment_status: "pending",
-      order_status: "received",
-    })
+    .insert({ ...baseInsert, extra_donation: input.extra_donation ?? 0 })
     .select()
     .single();
+
+  if (error && error.message.includes("extra_donation")) {
+    const retry = await supabase
+      .from("orders")
+      .insert(baseInsert)
+      .select()
+      .single();
+    data = retry.data;
+    error = retry.error;
+  }
 
   if (error) throw new Error(error.message);
 
   // Deduct stock on order creation
-  await supabase.from("stock_logs").insert({
-    change_kg: -input.total_kg,
-    type: "order_deduction",
-    note: `Order ${orderCode} (${input.total_kg} kg)`,
-  });
+  if (input.total_kg > 0) {
+    await supabase.from("stock_logs").insert({
+      change_kg: -input.total_kg,
+      type: "order_deduction",
+      note: `Order ${orderCode} (${input.total_kg} kg)`,
+    });
+  }
 
   return {
     ...data,
     qty_1kg: Number(data.qty_1kg),
     qty_half_kg: Number(data.qty_half_kg),
     total_kg: Number(data.total_kg),
+    extra_donation: Number(data.extra_donation ?? 0),
     total_amount: Number(data.total_amount),
   };
 }

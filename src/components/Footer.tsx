@@ -1,7 +1,15 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Coffee } from "lucide-react";
 
 export function Footer() {
+  const pathname = usePathname();
+  if (pathname === "/donate") {
+    return null;
+  }
+
   return (
     <footer className="border-t border-[#5C732F]/20 bg-[#3E4F1E] text-[#FBF9EC]">
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 py-10 sm:flex-row sm:px-6 lg:px-8">
