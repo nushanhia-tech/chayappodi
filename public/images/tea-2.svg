@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" fill="none">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1200" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F294A"/>
+      <stop offset="100%" stop-color="#0B1F3A"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="600" fill="url(#bg2)"/>
+  <circle cx="260" cy="300" r="240" fill="#D4AF37" fill-opacity="0.1"/>
+  <rect x="60" y="60" width="1080" height="480" rx="28" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2"/>
+  <text x="110" y="190" fill="#D4AF37" font-family="sans-serif" font-size="22" font-weight="700" letter-spacing="4">FRESHLY PACKED • RICH AROMA</text>
+  <text x="110" y="275" fill="#FFFFFF" font-family="sans-serif" font-size="54" font-weight="800">1 kg &amp; 0.5 kg</text>
+  <text x="110" y="345" fill="#D4AF37" font-family="sans-serif" font-size="54" font-weight="800">Handpicked Tea Packs</text>
+  <text x="110" y="410" fill="#CBD5E1" font-family="sans-serif" font-size="24">Strong, brisk, and aromatic CTC leaf blend sourced for everyday mornings.</text>
+  <g transform="translate(900, 170)">
+    <rect x="-85" y="0" width="110" height="175" rx="14" fill="#15355E" stroke="#D4AF37" stroke-width="3"/>
+    <text x="-30" y="85" text-anchor="middle" fill="#D4AF37" font-family="sans-serif" font-size="28" font-weight="800">1 KG</text>
+    <text x="-30" y="115" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="13" font-weight="600">CHAYAPPODI</text>
+    <rect x="45" y="45" width="90" height="130" rx="12" fill="#D4AF37" fill-opacity="0.18" stroke="#D4AF37" stroke-width="3"/>
+    <text x="90" y="108" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="22" font-weight="800">0.5 KG</text>
+    <text x="90" y="135" text-anchor="middle" fill="#D4AF37" font-family="sans-serif" font-size="11" font-weight="700">PACK</text>
+  </g>
+</svg>

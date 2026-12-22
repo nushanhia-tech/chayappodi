@@ -1,0 +1,1067 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Image from "next/image";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  ArrowDownToLine,
+  ArrowUp,
+  ArrowDown,
+  Award,
+  CheckCircle2,
+  Clock,
+  Download,
+  Eye,
+  FileSpreadsheet,
+  FileText,
+  IndianRupee,
+  Lock,
+  LogOut,
+  Package,
+  PlusCircle,
+  Search,
+  Settings,
+  ShieldCheck,
+  Trash2,
+  Upload,
+  X,
+} from "lucide-react";
+import {
+  addStockLog,
+  computeCareOfLeaderboard,
+  computeImpactStats,
+  fetchOrders,
+  fetchSettings,
+  fetchStockLogs,
+  updateOrderStatus,
+  updateSettings,
+  uploadMediaFile,
+} from "@/lib/data";
+import { exportReportCsv, exportReportPdf, type ReportType } from "@/lib/reports";
+import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
+import type {
+  AppSettings,
+  Order,
+  OrderStatus,
+  PaymentStatus,
+  StockLog,
+} from "@/types/database";
+
+type AdminTab = "overview" | "orders" | "care_of" | "reports";
+
+const REPORT_CARDS: {
+  type: ReportType;
+  title: string;
+  desc: string;
+}[] = [
+  {
+    type: "phone",
+    title: "Phone Number-wise Report",
+    desc: "Grouped & sorted by phone number with order counts and total amount.",
+  },
+  {
+    type: "name",
+    title: "Name-wise Report",
+    desc: "Donor-wise breakdown with 1kg/0.5kg quantities and total amount.",
+  },
+  {
+    type: "all_orders",
+    title: "All Orders Report with Amount",
+    desc: "Complete master sheet with dates, UTR numbers, statuses, and amounts.",
+  },
+  {
+    type: "care_of",
+    title: "C/O-wise Leaderboard Report",
+    desc: "Summary of each Care Of person's orders, kg, verified & pending amounts.",
+  },
+  {
+    type: "financial",
+    title: "Total Financial Report",
+    desc: "Total revenue collected, pending payments, total kg sold, stock & restock history.",
+  },
+];
+
+export default function AdminPage() {
+  const supabaseConfigured = isSupabaseConfigured();
+  const [authenticated, setAuthenticated] = useState(false);
+  const [authMode, setAuthMode] = useState<"pin" | "supabase">(
+    supabaseConfigured ? "supabase" : "pin"
+  );
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [pin, setPin] = useState("");
+  const [authError, setAuthError] = useState("");
+  const [authLoading, setAuthLoading] = useState(false);
+
+  const [tab, setTab] = useState<AdminTab>("overview");
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [stockLogs, setStockLogs] = useState<StockLog[]>([]);
+  const [settings, setSettings] = useState<AppSettings | null>(null);
+  const [loadingData, setLoadingData] = useState(false);
+
+  // Restock form
+  const [restockKg, setRestockKg] = useState("");
+  const [restockNote, setRestockNote] = useState("");
+  const [savingStock, setSavingStock] = useState(false);
+
+  // Settings form
+  const [price1kg, setPrice1kg] = useState("");
+  const [priceHalfKg, setPriceHalfKg] = useState("");
+  const [upiId, setUpiId] = useState("");
+  const [merchantName, setMerchantName] = useState("");
+  const [carouselImages, setCarouselImages] = useState<string[]>([]);
+  const [savingSettings, setSavingSettings] = useState(false);
+  const [settingsSavedMsg, setSettingsSavedMsg] = useState("");
+
+  // Order filters & screenshot modal
+  const [searchTerm, setSearchTerm] = useState("");
+  const [payFilter, setPayFilter] = useState<string>("all");
+  const [orderFilter, setOrderFilter] = useState<string>("all");
+  const [previewScreenshot, setPreviewScreenshot] = useState<string | null>(
+    null
+  );
+
+  const loadAll = useCallback(async () => {
+    setLoadingData(true);
+    try {
+      const [o, s, st] = await Promise.all([
+        fetchOrders(),
+        fetchStockLogs(),
+        fetchSettings(),
+      ]);
+      setOrders(o);
+      setStockLogs(s);
+      setSettings(st);
+      setPrice1kg(String(st.price_1kg));
+      setPriceHalfKg(String(st.price_half_kg));
+      setUpiId(st.upi_id);
+      setMerchantName(st.merchant_name);
+      setCarouselImages(st.carousel_images);
+    } finally {
+      setLoadingData(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    async function checkAuth() {
+      const pinOk =
+        typeof window !== "undefined" &&
+        sessionStorage.getItem("chayappodi_admin") === "1";
+      if (pinOk) {
+        await Promise.resolve();
+        if (active) setAuthenticated(true);
+        return;
+      }
+      const supabase = getSupabaseClient();
+      if (supabase) {
+        const { data } = await supabase.auth.getSession();
+        if (active && data.session) setAuthenticated(true);
+      }
+    }
+    checkAuth();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!authenticated) return;
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void loadAll();
+    });
+    return () => {
+      active = false;
+    };
+  }, [authenticated, loadAll]);
+
+  async function handleLogin(e: React.FormEvent) {
+    e.preventDefault();
+    setAuthError("");
+    setAuthLoading(true);
+    try {
+      if (authMode === "supabase") {
+        const supabase = getSupabaseClient();
+        if (!supabase) {
+          setAuthError("Supabase is not configured. Use Admin PIN instead.");
+          return;
+        }
+        const { error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+        if (error) {
+          setAuthError(error.message);
+          return;
+        }
+        setAuthenticated(true);
+      } else {
+        const expected = process.env.NEXT_PUBLIC_ADMIN_PIN || "2026";
+        if (pin.trim() !== expected) {
+          setAuthError("Invalid Admin PIN.");
+          return;
+        }
+        sessionStorage.setItem("chayappodi_admin", "1");
+        setAuthenticated(true);
+      }
+    } finally {
+      setAuthLoading(false);
+    }
+  }
+
+  async function handleLogout() {
+    sessionStorage.removeItem("chayappodi_admin");
+    const supabase = getSupabaseClient();
+    if (supabase) await supabase.auth.signOut();
+    setAuthenticated(false);
+  }
+
+  const stats = useMemo(
+    () => computeImpactStats(orders, stockLogs),
+    [orders, stockLogs]
+  );
+  const careOfList = useMemo(() => computeCareOfLeaderboard(orders), [orders]);
+
+  const filteredOrders = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    return orders.filter((o) => {
+      if (payFilter !== "all" && o.payment_status !== payFilter) return false;
+      if (orderFilter !== "all" && o.order_status !== orderFilter) return false;
+      if (!q) return true;
+      return (
+        o.order_code.toLowerCase().includes(q) ||
+        o.name.toLowerCase().includes(q) ||
+        o.phone.includes(q) ||
+        o.place.toLowerCase().includes(q) ||
+        (o.utr_number || "").toLowerCase().includes(q) ||
+        (o.care_of_name || "").toLowerCase().includes(q)
+      );
+    });
+  }, [orders, searchTerm, payFilter, orderFilter]);
+
+  async function handleRestock(e: React.FormEvent) {
+    e.preventDefault();
+    const kg = parseFloat(restockKg);
+    if (isNaN(kg) || kg <= 0) return;
+    setSavingStock(true);
+    try {
+      const created = await addStockLog(
+        kg,
+        "restock",
+        restockNote.trim() || "Manual Restock"
+      );
+      setStockLogs((prev) => [created, ...prev]);
+      setRestockKg("");
+      setRestockNote("");
+    } finally {
+      setSavingStock(false);
+    }
+  }
+
+  async function handleSaveSettings(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingSettings(true);
+    setSettingsSavedMsg("");
+    try {
+      const updated = await updateSettings({
+        price_1kg: Number(price1kg) || 500,
+        price_half_kg: Number(priceHalfKg) || 260,
+        upi_id: upiId.trim(),
+        merchant_name: merchantName.trim(),
+        carousel_images: carouselImages,
+      });
+      setSettings(updated);
+      setSettingsSavedMsg("Settings saved successfully!");
+      setTimeout(() => setSettingsSavedMsg(""), 3000);
+    } finally {
+      setSavingSettings(false);
+    }
+  }
+
+  async function handleUploadCarouselPhoto(
+    e: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const url = await uploadMediaFile(file, "carousel");
+    setCarouselImages((prev) => [...prev, url]);
+  }
+
+  function moveCarouselImage(idx: number, dir: -1 | 1) {
+    const target = idx + dir;
+    if (target < 0 || target >= carouselImages.length) return;
+    const copy = [...carouselImages];
+    [copy[idx], copy[target]] = [copy[target], copy[idx]];
+    setCarouselImages(copy);
+  }
+
+  async function handleOrderUpdate(
+    id: string,
+    updates: { payment_status?: PaymentStatus; order_status?: OrderStatus }
+  ) {
+    const updated = await updateOrderStatus(id, updates);
+    setOrders((prev) => prev.map((o) => (o.id === id ? updated : o)));
+  }
+
+  if (!authenticated) {
+    return (
+      <div className="mx-auto flex min-h-[75vh] max-w-md items-center px-4 py-12">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="w-full rounded-3xl border border-slate-200 bg-white p-8 shadow-xl"
+        >
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0B1F3A] text-[#D4AF37]">
+            <Lock className="h-7 w-7" />
+          </div>
+          <h1 className="mt-4 text-center font-heading text-2xl font-extrabold text-[#0B1F3A]">
+            Admin Portal Login
+          </h1>
+          <p className="mt-1 text-center text-xs text-slate-500">
+            Manage orders, stock, C/O leaderboard &amp; export reports.
+          </p>
+
+          {supabaseConfigured && (
+            <div className="mt-5 grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
+              <button
+                type="button"
+                onClick={() => setAuthMode("supabase")}
+                className={`rounded-lg py-2 text-xs font-bold transition ${
+                  authMode === "supabase"
+                    ? "bg-[#0B1F3A] text-[#D4AF37]"
+                    : "text-slate-600"
+                }`}
+              >
+                Supabase Auth
+              </button>
+              <button
+                type="button"
+                onClick={() => setAuthMode("pin")}
+                className={`rounded-lg py-2 text-xs font-bold transition ${
+                  authMode === "pin"
+                    ? "bg-[#0B1F3A] text-[#D4AF37]"
+                    : "text-slate-600"
+                }`}
+              >
+                Admin PIN
+              </button>
+            </div>
+          )}
+
+          <form onSubmit={handleLogin} className="mt-6 space-y-4">
+            {authMode === "supabase" ? (
+              <>
+                <div>
+                  <label className="mb-1 block text-xs font-bold uppercase text-[#0B1F3A]">
+                    Admin Email
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="admin@chayappodi.org"
+                    className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#D4AF37]"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-bold uppercase text-[#0B1F3A]">
+                    Password
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#D4AF37]"
+                  />
+                </div>
+              </>
+            ) : (
+              <div>
+                <label className="mb-1 block text-xs font-bold uppercase text-[#0B1F3A]">
+                  Admin PIN
+                </label>
+                <input
+                  type="password"
+                  required
+                  value={pin}
+                  onChange={(e) => setPin(e.target.value)}
+                  placeholder="Enter Admin PIN (default: 2026)"
+                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#D4AF37]"
+                />
+              </div>
+            )}
+
+            {authError && (
+              <p className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-600">
+                {authError}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={authLoading}
+              className="w-full rounded-2xl bg-[#0B1F3A] py-3.5 font-heading text-sm font-bold text-[#D4AF37] shadow-md hover:bg-[#132F54] disabled:opacity-60 transition"
+            >
+              {authLoading ? "Signing in..." : "Sign In to Admin"}
+            </button>
+          </form>
+        </motion.div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#D4AF37]">
+            <ShieldCheck className="h-4 w-4" /> Admin Control Center
+          </span>
+          <h1 className="font-heading text-2xl font-extrabold text-[#0B1F3A] sm:text-3xl">
+            Chayappodi Management Portal
+          </h1>
+        </div>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
+        >
+          <LogOut className="h-4 w-4" /> Logout
+        </button>
+      </div>
+
+      {/* Tabs */}
+      <div className="mt-6 flex flex-wrap gap-2 rounded-2xl bg-[#0B1F3A] p-1.5 shadow-md">
+        {(
+          [
+            { id: "overview", label: "Dashboard & Stock", icon: Settings },
+            { id: "orders", label: "Orders", icon: Package },
+            { id: "care_of", label: "C/O Leaderboard", icon: Award },
+            { id: "reports", label: "Reports (PDF/CSV)", icon: FileText },
+          ] as const
+        ).map((t) => {
+          const Icon = t.icon;
+          const active = tab === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setTab(t.id)}
+              className={`relative flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition sm:text-sm ${
+                active ? "text-[#0B1F3A]" : "text-slate-300 hover:text-white"
+              }`}
+            >
+              {active && (
+                <motion.span
+                  layoutId="admin-tab-pill"
+                  className="absolute inset-0 rounded-xl bg-[#D4AF37]"
+                  transition={{ type: "spring", stiffness: 360, damping: 28 }}
+                />
+              )}
+              <Icon className="relative z-10 h-4 w-4" />
+              <span className="relative z-10 whitespace-nowrap">{t.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {loadingData ? (
+        <div className="py-20 text-center text-sm text-slate-500">
+          Loading programme data...
+        </div>
+      ) : (
+        <AnimatePresence mode="wait">
+          {/* TAB 1: OVERVIEW, STOCK & SETTINGS */}
+          {tab === "overview" && (
+            <motion.div
+              key="overview"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              className="mt-6 space-y-6"
+            >
+              {/* KPI Cards */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase text-slate-400">
+                      Collected (Verified)
+                    </span>
+                    <IndianRupee className="h-5 w-5 text-emerald-600" />
+                  </div>
+                  <p className="mt-2 font-heading text-2xl font-extrabold text-[#0B1F3A]">
+                    ₹{stats.totalCollectedAmount.toLocaleString("en-IN")}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase text-slate-400">
+                      Pending Verification
+                    </span>
+                    <Clock className="h-5 w-5 text-amber-500" />
+                  </div>
+                  <p className="mt-2 font-heading text-2xl font-extrabold text-[#0B1F3A]">
+                    ₹{stats.pendingAmount.toLocaleString("en-IN")}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase text-slate-400">
+                      Total Orders
+                    </span>
+                    <Package className="h-5 w-5 text-[#0B1F3A]" />
+                  </div>
+                  <p className="mt-2 font-heading text-2xl font-extrabold text-[#0B1F3A]">
+                    {stats.totalOrders}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-[#D4AF37]/40 bg-[#0B1F3A] p-5 text-white shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase text-[#D4AF37]">
+                      Stock Available
+                    </span>
+                    <CheckCircle2 className="h-5 w-5 text-[#D4AF37]" />
+                  </div>
+                  <p className="mt-2 font-heading text-2xl font-extrabold">
+                    {stats.currentStockKg} kg
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                {/* Restock Management */}
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                  <h2 className="font-heading text-lg font-bold text-[#0B1F3A]">
+                    Restock Management
+                  </h2>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Add fresh tea powder inventory (kg). Automatically logs
+                    history.
+                  </p>
+
+                  <form
+                    onSubmit={handleRestock}
+                    className="mt-4 flex flex-col gap-3 sm:flex-row"
+                  >
+                    <input
+                      type="number"
+                      step="0.5"
+                      min="0.5"
+                      required
+                      value={restockKg}
+                      onChange={(e) => setRestockKg(e.target.value)}
+                      placeholder="Restock (kg)"
+                      className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#D4AF37] sm:w-36"
+                    />
+                    <input
+                      type="text"
+                      value={restockNote}
+                      onChange={(e) => setRestockNote(e.target.value)}
+                      placeholder="Batch / Note (optional)"
+                      className="flex-1 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#D4AF37]"
+                    />
+                    <button
+                      type="submit"
+                      disabled={savingStock}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0B1F3A] px-4 py-2.5 text-xs font-bold text-[#D4AF37] hover:bg-[#132F54] transition"
+                    >
+                      <PlusCircle className="h-4 w-4" />
+                      Add Stock
+                    </button>
+                  </form>
+
+                  <div className="mt-5 max-h-60 overflow-y-auto rounded-xl border border-slate-100">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-slate-50 text-slate-500">
+                        <tr>
+                          <th className="px-3 py-2">Date</th>
+                          <th className="px-3 py-2">Type</th>
+                          <th className="px-3 py-2">Change</th>
+                          <th className="px-3 py-2">Note</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {stockLogs.map((log) => (
+                          <tr key={log.id}>
+                            <td className="px-3 py-2 text-slate-500">
+                              {new Date(log.created_at).toLocaleDateString(
+                                "en-IN"
+                              )}
+                            </td>
+                            <td className="px-3 py-2 font-semibold capitalize">
+                              {log.type.replace("_", " ")}
+                            </td>
+                            <td
+                              className={`px-3 py-2 font-bold ${
+                                log.change_kg >= 0
+                                  ? "text-emerald-600"
+                                  : "text-rose-600"
+                              }`}
+                            >
+                              {log.change_kg > 0 ? "+" : ""}
+                              {log.change_kg} kg
+                            </td>
+                            <td className="px-3 py-2 text-slate-600">
+                              {log.note || "-"}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                {/* Programme Settings */}
+                {settings && (
+                  <form
+                    onSubmit={handleSaveSettings}
+                    className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4"
+                  >
+                    <h2 className="font-heading text-lg font-bold text-[#0B1F3A]">
+                      Programme &amp; UPI Settings
+                    </h2>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="mb-1 block text-xs font-bold uppercase text-slate-500">
+                          Price per 1 kg (₹)
+                        </label>
+                        <input
+                          type="number"
+                          required
+                          value={price1kg}
+                          onChange={(e) => setPrice1kg(e.target.value)}
+                          className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#D4AF37]"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-bold uppercase text-slate-500">
+                          Price per 0.5 kg (₹)
+                        </label>
+                        <input
+                          type="number"
+                          required
+                          value={priceHalfKg}
+                          onChange={(e) => setPriceHalfKg(e.target.value)}
+                          className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#D4AF37]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-1 block text-xs font-bold uppercase text-slate-500">
+                          UPI ID
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={upiId}
+                          onChange={(e) => setUpiId(e.target.value)}
+                          className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#D4AF37]"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-bold uppercase text-slate-500">
+                          Merchant Name
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={merchantName}
+                          onChange={(e) => setMerchantName(e.target.value)}
+                          className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#D4AF37]"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Carousel Images Manager */}
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <label className="text-xs font-bold uppercase text-slate-500">
+                          Carousel Photos ({carouselImages.length})
+                        </label>
+                        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-[#0B1F3A] hover:bg-slate-200 transition">
+                          <Upload className="h-3.5 w-3.5" />
+                          Upload Photo
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleUploadCarouselPhoto}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+                      <div className="mt-2 space-y-2 max-h-40 overflow-y-auto">
+                        {carouselImages.map((img, i) => (
+                          <div
+                            key={`${img}-${i}`}
+                            className="flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-xs"
+                          >
+                            <span className="truncate font-mono text-slate-600">
+                              {img}
+                            </span>
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => moveCarouselImage(i, -1)}
+                                className="rounded p-1 hover:bg-slate-200"
+                              >
+                                <ArrowUp className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => moveCarouselImage(i, 1)}
+                                className="rounded p-1 hover:bg-slate-200"
+                              >
+                                <ArrowDown className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setCarouselImages((prev) =>
+                                    prev.filter((_, idx) => idx !== i)
+                                  )
+                                }
+                                className="rounded p-1 text-rose-500 hover:bg-rose-50"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-2">
+                      {settingsSavedMsg ? (
+                        <span className="text-xs font-bold text-emerald-600">
+                          {settingsSavedMsg}
+                        </span>
+                      ) : (
+                        <span />
+                      )}
+                      <button
+                        type="submit"
+                        disabled={savingSettings}
+                        className="rounded-xl bg-[#D4AF37] px-6 py-2.5 font-heading text-xs font-bold text-[#0B1F3A] shadow hover:bg-[#e5c453] transition"
+                      >
+                        {savingSettings ? "Saving..." : "Save Settings"}
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            </motion.div>
+          )}
+
+          {/* TAB 2: ORDER MANAGEMENT */}
+          {tab === "orders" && (
+            <motion.div
+              key="orders"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+            >
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    placeholder="Search Order ID, name, phone, UTR, C/O..."
+                    className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-4 text-sm outline-none focus:border-[#D4AF37]"
+                  />
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <select
+                    value={payFilter}
+                    onChange={(e) => setPayFilter(e.target.value)}
+                    className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-semibold text-[#0B1F3A]"
+                  >
+                    <option value="all">All Payments</option>
+                    <option value="pending">Pending</option>
+                    <option value="verified">Verified</option>
+                    <option value="rejected">Not Received</option>
+                  </select>
+                  <select
+                    value={orderFilter}
+                    onChange={(e) => setOrderFilter(e.target.value)}
+                    className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-semibold text-[#0B1F3A]"
+                  >
+                    <option value="all">All Statuses</option>
+                    <option value="received">Received</option>
+                    <option value="packed">Packed</option>
+                    <option value="shipped">Shipped</option>
+                    <option value="delivered">Delivered</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="mt-5 overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-slate-200 bg-slate-50 text-slate-500">
+                    <tr>
+                      <th className="px-3 py-3">Order &amp; Date</th>
+                      <th className="px-3 py-3">Donor &amp; Place</th>
+                      <th className="px-3 py-3">Qty / Amount</th>
+                      <th className="px-3 py-3">UTR &amp; Proof</th>
+                      <th className="px-3 py-3">Payment Status</th>
+                      <th className="px-3 py-3">Order Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {filteredOrders.map((o) => (
+                      <tr key={o.id} className="hover:bg-slate-50/60">
+                        <td className="px-3 py-3">
+                          <p className="font-mono font-bold text-[#0B1F3A]">
+                            {o.order_code}
+                          </p>
+                          <p className="text-[11px] text-slate-400">
+                            {new Date(o.created_at).toLocaleDateString("en-IN")}
+                          </p>
+                        </td>
+                        <td className="px-3 py-3">
+                          <p className="font-bold text-[#0B1F3A]">{o.name}</p>
+                          <p className="text-slate-500">
+                            {o.phone} • {o.place}
+                          </p>
+                          {o.is_care_of && o.care_of_name && (
+                            <span className="mt-0.5 inline-block rounded bg-[#D4AF37]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#0B1F3A]">
+                              C/O: {o.care_of_name}
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-3 py-3">
+                          <p className="font-bold text-[#0B1F3A]">
+                            {o.total_kg} kg
+                          </p>
+                          <p className="text-slate-500">
+                            ₹{o.total_amount.toLocaleString("en-IN")}
+                          </p>
+                        </td>
+                        <td className="px-3 py-3">
+                          <p className="font-mono text-[#0B1F3A]">
+                            {o.utr_number || "-"}
+                          </p>
+                          {o.screenshot_url && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setPreviewScreenshot(o.screenshot_url)
+                              }
+                              className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-[#D4AF37] hover:underline"
+                            >
+                              <Eye className="h-3.5 w-3.5" /> View Screenshot
+                            </button>
+                          )}
+                        </td>
+                        <td className="px-3 py-3">
+                          <select
+                            value={o.payment_status}
+                            onChange={(e) =>
+                              handleOrderUpdate(o.id, {
+                                payment_status: e.target.value as PaymentStatus,
+                              })
+                            }
+                            className={`rounded-lg border px-2.5 py-1.5 text-xs font-bold outline-none ${
+                              o.payment_status === "verified"
+                                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                                : o.payment_status === "rejected"
+                                ? "border-rose-200 bg-rose-50 text-rose-700"
+                                : "border-amber-200 bg-amber-50 text-amber-700"
+                            }`}
+                          >
+                            <option value="pending">Pending</option>
+                            <option value="verified">Verified (Received)</option>
+                            <option value="rejected">Not Received</option>
+                          </select>
+                        </td>
+                        <td className="px-3 py-3">
+                          <select
+                            value={o.order_status}
+                            onChange={(e) =>
+                              handleOrderUpdate(o.id, {
+                                order_status: e.target.value as OrderStatus,
+                              })
+                            }
+                            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-[#0B1F3A] outline-none"
+                          >
+                            <option value="received">Received</option>
+                            <option value="packed">Packed</option>
+                            <option value="shipped">Shipped</option>
+                            <option value="delivered">Delivered</option>
+                          </select>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </motion.div>
+          )}
+
+          {/* TAB 3: C/O LEADERBOARD */}
+          {tab === "care_of" && (
+            <motion.div
+              key="care_of"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+            >
+              <h2 className="font-heading text-lg font-bold text-[#0B1F3A]">
+                C/O (Care Of) Referral Leaderboard
+              </h2>
+              <p className="mt-1 text-xs text-slate-500">
+                Ranked by total tea powder quantity (kg) and orders referred.
+              </p>
+
+              <div className="mt-5 overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-slate-200 bg-slate-50 text-slate-500">
+                    <tr>
+                      <th className="px-4 py-3">Rank</th>
+                      <th className="px-4 py-3">C/O Person Name</th>
+                      <th className="px-4 py-3">Orders</th>
+                      <th className="px-4 py-3">Total kg</th>
+                      <th className="px-4 py-3">Verified Amt</th>
+                      <th className="px-4 py-3">Pending Amt</th>
+                      <th className="px-4 py-3">Total Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {careOfList.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={7}
+                          className="px-4 py-8 text-center text-slate-400"
+                        >
+                          No C/O referrals recorded yet.
+                        </td>
+                      </tr>
+                    ) : (
+                      careOfList.map((row, idx) => (
+                        <tr key={row.careOfName} className="hover:bg-slate-50">
+                          <td className="px-4 py-3 font-heading font-extrabold text-[#0B1F3A]">
+                            #{idx + 1}
+                          </td>
+                          <td className="px-4 py-3 font-bold text-[#0B1F3A]">
+                            {row.careOfName}
+                          </td>
+                          <td className="px-4 py-3">{row.ordersCount}</td>
+                          <td className="px-4 py-3 font-bold text-[#0B1F3A]">
+                            {row.totalKg} kg
+                          </td>
+                          <td className="px-4 py-3 font-semibold text-emerald-600">
+                            ₹{row.verifiedAmount.toLocaleString("en-IN")}
+                          </td>
+                          <td className="px-4 py-3 font-semibold text-amber-600">
+                            ₹{row.pendingAmount.toLocaleString("en-IN")}
+                          </td>
+                          <td className="px-4 py-3 font-bold text-[#0B1F3A]">
+                            ₹{row.totalAmount.toLocaleString("en-IN")}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </motion.div>
+          )}
+
+          {/* TAB 4: REPORT GENERATOR */}
+          {tab === "reports" && (
+            <motion.div
+              key="reports"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"
+            >
+              {REPORT_CARDS.map((r) => (
+                <div
+                  key={r.type}
+                  className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:shadow-md transition"
+                >
+                  <div>
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0B1F3A] text-[#D4AF37]">
+                      <ArrowDownToLine className="h-5 w-5" />
+                    </div>
+                    <h3 className="mt-4 font-heading text-base font-bold text-[#0B1F3A]">
+                      {r.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs text-slate-500 leading-relaxed">
+                      {r.desc}
+                    </p>
+                  </div>
+
+                  <div className="mt-5 flex gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => exportReportPdf(r.type, orders, stockLogs)}
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#0B1F3A] px-3.5 py-2.5 text-xs font-bold text-[#D4AF37] hover:bg-[#132F54] transition"
+                    >
+                      <Download className="h-3.5 w-3.5" /> A4 PDF
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => exportReportCsv(r.type, orders, stockLogs)}
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-[#0B1F3A] hover:bg-slate-100 transition"
+                    >
+                      <FileSpreadsheet className="h-3.5 w-3.5" /> CSV
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      )}
+
+      {/* Screenshot Preview Modal */}
+      <AnimatePresence>
+        {previewScreenshot && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setPreviewScreenshot(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-w-lg rounded-2xl bg-white p-3 shadow-2xl"
+            >
+              <button
+                type="button"
+                onClick={() => setPreviewScreenshot(null)}
+                className="absolute right-2 top-2 rounded-full bg-[#0B1F3A] p-1.5 text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+              <Image
+                src={previewScreenshot}
+                alt="UPI Payment Screenshot"
+                width={600}
+                height={800}
+                className="max-h-[80vh] w-auto rounded-xl object-contain"
+              />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
