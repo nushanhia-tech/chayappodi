@@ -90,7 +90,7 @@ export default function HomePage() {
 
         <motion.div
           style={{ y: heroY, opacity: heroOpacity }}
-          className="relative z-10 mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8"
+          className="relative z-10 mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-22 lg:px-8"
         >
           <div className="mx-auto max-w-3xl text-center">
             {/* Wavy decorative line */}
@@ -98,11 +98,11 @@ export default function HomePage() {
               initial={{ opacity: 0, scaleX: 0.6 }}
               animate={{ opacity: 1, scaleX: 1 }}
               transition={{ duration: 0.6 }}
-              className="mx-auto mb-5 flex items-center justify-center gap-2 text-[#5C732F]/60"
+              className="mx-auto mb-4 flex items-center justify-center gap-2 text-[#5C732F]/60"
             >
-              <span className="h-0.5 w-16 rounded-full bg-[#5C732F]/30" />
+              <span className="h-0.5 w-12 sm:w-16 rounded-full bg-[#5C732F]/30" />
               <Sparkles className="h-4 w-4 text-[#E8B838]" />
-              <span className="h-0.5 w-16 rounded-full bg-[#5C732F]/30" />
+              <span className="h-0.5 w-12 sm:w-16 rounded-full bg-[#5C732F]/30" />
             </motion.div>
 
             {/* Malayalam Tagline from Poster */}
@@ -110,7 +110,7 @@ export default function HomePage() {
               initial={{ opacity: 0, y: -12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="text-sm font-semibold text-[#4A5D23] sm:text-base"
+              className="font-malayalam text-xs font-semibold text-[#4A5D23] sm:text-base px-2"
             >
               പ്രഭാതങ്ങൾക്ക് ഉണർവേകാൻ.. നൂറുൽ ഹിദായക്ക് കരുത്തേകാൻ...
             </motion.p>
@@ -120,21 +120,21 @@ export default function HomePage() {
               initial={{ opacity: 0, scale: 0.92 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.6, delay: 0.1 }}
-              className="relative mx-auto mt-6 inline-block"
+              className="relative mx-auto mt-4 sm:mt-6 inline-block"
             >
-              <span className="block font-heading text-lg font-extrabold text-[#3E4F1E] sm:text-xl">
+              <span className="font-malayalam block text-base font-extrabold text-[#3E4F1E] sm:text-xl">
                 നൂറുൽ ഹിദായ
               </span>
-              <div className="relative mt-2 inline-block rounded-2xl bg-[#5C732F] px-8 py-4 text-white shadow-xl shadow-[#5C732F]/25 -rotate-1">
-                <span className="absolute -top-3 -right-3 rounded-full bg-[#E05A47] px-3 py-1 font-heading text-sm font-extrabold text-white shadow-md rotate-6">
+              <div className="relative mt-2 inline-block rounded-2xl bg-[#5C732F] px-5 py-3 text-white shadow-xl shadow-[#5C732F]/25 -rotate-1 sm:px-8 sm:py-4">
+                <span className="absolute -top-2.5 -right-2.5 rounded-full bg-[#E05A47] px-2.5 py-0.5 font-heading text-xs font-extrabold text-white shadow-md rotate-6 sm:-top-3 sm:-right-3 sm:px-3 sm:py-1 sm:text-sm">
                   3.0
                 </span>
-                <h1 className="font-heading text-3xl font-extrabold tracking-tight sm:text-5xl">
+                <h1 className="font-malayalam text-2xl font-extrabold tracking-tight sm:text-5xl">
                   <span className="text-[#F2C94C]">ചായപ്പൊടി</span>{" "}
                   <span className="text-white">ചലഞ്ച്</span>
                 </h1>
               </div>
-              <p className="mt-4 font-heading text-sm font-bold uppercase tracking-widest text-[#5C732F]">
+              <p className="mt-3.5 font-heading text-[11px] font-bold uppercase tracking-widest text-[#5C732F] sm:mt-4 sm:text-sm">
                 Noorul Hidaya Chayappodi Challenge 3.0 • Pattambi
               </p>
             </motion.div>
@@ -143,7 +143,7 @@ export default function HomePage() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="mx-auto mt-5 max-w-2xl text-sm text-[#4A5D23] sm:text-base leading-relaxed"
+              className="mx-auto mt-4 max-w-2xl text-xs text-[#4A5D23] sm:mt-5 sm:text-base leading-relaxed px-2"
             >
               Join our community tea powder drive. Order freshly packed{" "}
               <strong>1 kg</strong> &amp; <strong>0.5 kg</strong> pouches or
@@ -155,32 +155,33 @@ export default function HomePage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.3 }}
-              className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row"
+              className="mt-7 flex flex-col items-center justify-center gap-3 sm:mt-9 sm:flex-row sm:gap-4"
             >
-              <Link href="/donate" className="w-full sm:w-auto">
+              <Link href="/donate" className="w-full max-w-xs sm:w-auto sm:max-w-none">
                 <motion.div
                   whileHover={{ scale: 1.04 }}
                   whileTap={{ scale: 0.97 }}
-                  className="relative inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#5C732F] px-9 py-4 font-heading text-base font-bold text-white shadow-xl shadow-[#5C732F]/30 hover:bg-[#4A5D23] sm:w-auto transition"
+                  className="relative inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-[#5C732F] px-7 py-3.5 font-heading text-sm font-bold text-white shadow-xl shadow-[#5C732F]/30 hover:bg-[#4A5D23] sm:px-9 sm:py-4 sm:text-base transition"
                 >
                   <motion.span
                     animate={{ scale: [1, 1.12, 1], opacity: [0.45, 0, 0.45] }}
                     transition={{ duration: 2.2, repeat: Infinity }}
                     className="absolute inset-0 rounded-full border-2 border-[#E8B838]"
                   />
-                  <HeartHandshake className="h-5 w-5 text-[#F2C94C]" />
-                  <span>പങ്കെടുക്കൂ.... Click to Donate</span>
-                  <ArrowRight className="h-5 w-5 text-[#F2C94C]" />
+                  <HeartHandshake className="h-4 w-4 sm:h-5 sm:w-5 text-[#F2C94C]" />
+                  <span className="font-malayalam">പങ്കെടുക്കൂ....</span>
+                  <span className="text-xs sm:text-sm opacity-90">Donate</span>
+                  <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5 text-[#F2C94C]" />
                 </motion.div>
               </Link>
 
-              <Link href="/track" className="w-full sm:w-auto">
+              <Link href="/track" className="w-full max-w-xs sm:w-auto sm:max-w-none">
                 <motion.div
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
-                  className="inline-flex w-full items-center justify-center gap-2.5 rounded-full border-2 border-[#5C732F]/35 bg-white/90 px-7 py-3.5 font-heading text-base font-bold text-[#3E4F1E] shadow-sm backdrop-blur-md transition hover:border-[#5C732F] hover:bg-white sm:w-auto"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#5C732F]/35 bg-white/90 px-6 py-3 font-heading text-sm font-bold text-[#3E4F1E] shadow-sm backdrop-blur-md transition hover:border-[#5C732F] hover:bg-white sm:px-7 sm:py-3.5 sm:text-base"
                 >
-                  <PackageSearch className="h-5 w-5 text-[#5C732F]" />
+                  <PackageSearch className="h-4 w-4 sm:h-5 sm:w-5 text-[#5C732F]" />
                   <span>Track Your Order</span>
                 </motion.div>
               </Link>
@@ -192,13 +193,13 @@ export default function HomePage() {
             initial={{ opacity: 0, y: 26 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.4 }}
-            className="mx-auto mt-14 grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-3"
+            className="mx-auto mt-10 grid max-w-4xl grid-cols-3 gap-2.5 sm:mt-14 sm:gap-4"
           >
-            <div className="rounded-3xl border border-[#5C732F]/20 bg-white/90 p-6 text-center shadow-md backdrop-blur-sm">
-              <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#5C732F]/10 text-[#5C732F]">
-                <Coffee className="h-5 w-5" />
+            <div className="rounded-2xl sm:rounded-3xl border border-[#5C732F]/20 bg-white/90 p-3.5 sm:p-6 text-center shadow-md backdrop-blur-sm">
+              <div className="mx-auto mb-2 flex h-8 w-8 sm:h-11 sm:w-11 items-center justify-center rounded-xl sm:rounded-2xl bg-[#5C732F]/10 text-[#5C732F]">
+                <Coffee className="h-4 w-4 sm:h-5 sm:w-5" />
               </div>
-              <p className="font-heading text-3xl font-extrabold text-[#3E4F1E] sm:text-4xl">
+              <p className="font-heading text-lg font-extrabold text-[#3E4F1E] sm:text-4xl">
                 {loading ? (
                   "—"
                 ) : (
@@ -209,28 +210,28 @@ export default function HomePage() {
                   />
                 )}
               </p>
-              <p className="mt-1 text-xs font-bold uppercase tracking-wider text-[#5C732F]">
-                Total kg Donated
+              <p className="mt-0.5 text-[9px] sm:text-xs font-bold uppercase tracking-wider text-[#5C732F]">
+                Donated
               </p>
             </div>
 
-            <div className="rounded-3xl border border-[#5C732F]/20 bg-white/90 p-6 text-center shadow-md backdrop-blur-sm">
-              <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#E8B838]/20 text-[#9A740F]">
-                <Users className="h-5 w-5" />
+            <div className="rounded-2xl sm:rounded-3xl border border-[#5C732F]/20 bg-white/90 p-3.5 sm:p-6 text-center shadow-md backdrop-blur-sm">
+              <div className="mx-auto mb-2 flex h-8 w-8 sm:h-11 sm:w-11 items-center justify-center rounded-xl sm:rounded-2xl bg-[#E8B838]/20 text-[#9A740F]">
+                <Users className="h-4 w-4 sm:h-5 sm:w-5" />
               </div>
-              <p className="font-heading text-3xl font-extrabold text-[#3E4F1E] sm:text-4xl">
+              <p className="font-heading text-lg font-extrabold text-[#3E4F1E] sm:text-4xl">
                 {loading ? "—" : <AnimatedCounter value={stats.totalContributors} />}
               </p>
-              <p className="mt-1 text-xs font-bold uppercase tracking-wider text-[#5C732F]">
-                Total Contributors
+              <p className="mt-0.5 text-[9px] sm:text-xs font-bold uppercase tracking-wider text-[#5C732F]">
+                Donors
               </p>
             </div>
 
-            <div className="rounded-3xl border border-[#5C732F]/20 bg-white/90 p-6 text-center shadow-md backdrop-blur-sm">
-              <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#5C732F]/10 text-[#5C732F]">
-                <PackageCheck className="h-5 w-5" />
+            <div className="rounded-2xl sm:rounded-3xl border border-[#5C732F]/20 bg-white/90 p-3.5 sm:p-6 text-center shadow-md backdrop-blur-sm">
+              <div className="mx-auto mb-2 flex h-8 w-8 sm:h-11 sm:w-11 items-center justify-center rounded-xl sm:rounded-2xl bg-[#5C732F]/10 text-[#5C732F]">
+                <PackageCheck className="h-4 w-4 sm:h-5 sm:w-5" />
               </div>
-              <p className="font-heading text-3xl font-extrabold text-[#3E4F1E] sm:text-4xl">
+              <p className="font-heading text-lg font-extrabold text-[#3E4F1E] sm:text-4xl">
                 {loading ? (
                   "—"
                 ) : (
@@ -241,8 +242,8 @@ export default function HomePage() {
                   />
                 )}
               </p>
-              <p className="mt-1 text-xs font-bold uppercase tracking-wider text-[#5C732F]">
-                Current Stock Available
+              <p className="mt-0.5 text-[9px] sm:text-xs font-bold uppercase tracking-wider text-[#5C732F]">
+                In Stock
               </p>
             </div>
           </motion.div>

@@ -383,12 +383,12 @@ export default function DonatePage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-xl px-3 py-5 sm:px-6 sm:py-8">
       {/* MAIN CREAM CARD MATCHING THE MOCKUP */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="rounded-[32px] border border-[#5C732F]/25 bg-[#FBF9EC] p-5 shadow-2xl shadow-[#5C732F]/10 sm:p-8"
+        className="rounded-[24px] sm:rounded-[32px] border border-[#5C732F]/25 bg-[#FBF9EC] p-4 shadow-2xl shadow-[#5C732F]/10 sm:p-7"
       >
         {/* PHOTO AREA CAROUSEL */}
         <div className="relative overflow-hidden rounded-3xl border border-[#5C732F]/30 bg-white shadow-sm">
@@ -462,7 +462,7 @@ export default function DonatePage() {
         </div>
 
         {/* FORM FIELDS */}
-        <form onSubmit={handlePayNow} className="mt-6 space-y-4">
+        <form onSubmit={handlePayNow} className="mt-5 space-y-3.5 sm:mt-6 sm:space-y-4">
           {/* Name */}
           <div>
             <label className="mb-1 block text-xs font-bold text-[#3E4F1E]">
@@ -474,7 +474,7 @@ export default function DonatePage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Enter your full name"
-              className="w-full rounded-xl border border-[#5C732F]/40 bg-white px-4 py-3 text-sm text-[#2D3B14] outline-none transition focus:border-[#5C732F] focus:ring-2 focus:ring-[#E8B838]/35"
+              className="w-full rounded-xl border border-[#5C732F]/40 bg-white px-3.5 py-2.5 text-base sm:text-sm text-[#2D3B14] outline-none transition focus:border-[#5C732F] focus:ring-2 focus:ring-[#E8B838]/35"
             />
           </div>
 
@@ -489,7 +489,7 @@ export default function DonatePage() {
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="House name, street, landmark"
-              className="w-full rounded-xl border border-[#5C732F]/40 bg-white px-4 py-3 text-sm text-[#2D3B14] outline-none transition focus:border-[#5C732F] focus:ring-2 focus:ring-[#E8B838]/35"
+              className="w-full rounded-xl border border-[#5C732F]/40 bg-white px-3.5 py-2.5 text-base sm:text-sm text-[#2D3B14] outline-none transition focus:border-[#5C732F] focus:ring-2 focus:ring-[#E8B838]/35"
             />
           </div>
 
@@ -500,12 +500,13 @@ export default function DonatePage() {
             </label>
             <input
               type="tel"
+              inputMode="numeric"
               required
               maxLength={10}
               value={phone}
               onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
               placeholder="10-digit mobile number"
-              className="w-full rounded-xl border border-[#5C732F]/40 bg-white px-4 py-3 text-sm text-[#2D3B14] outline-none transition focus:border-[#5C732F] focus:ring-2 focus:ring-[#E8B838]/35"
+              className="w-full rounded-xl border border-[#5C732F]/40 bg-white px-3.5 py-2.5 text-base sm:text-sm text-[#2D3B14] outline-none transition focus:border-[#5C732F] focus:ring-2 focus:ring-[#E8B838]/35"
             />
           </div>
 
@@ -521,14 +522,14 @@ export default function DonatePage() {
                 value={place}
                 onChange={(e) => setPlace(e.target.value)}
                 placeholder="Town / Village"
-                className="w-full rounded-xl border border-[#5C732F]/40 bg-white px-4 py-3 text-sm text-[#2D3B14] outline-none transition focus:border-[#5C732F] focus:ring-2 focus:ring-[#E8B838]/35"
+                className="w-full rounded-xl border border-[#5C732F]/40 bg-white px-3.5 py-2.5 text-base sm:text-sm text-[#2D3B14] outline-none transition focus:border-[#5C732F] focus:ring-2 focus:ring-[#E8B838]/35"
               />
               <button
                 type="button"
                 onClick={handleUseCurrentLocation}
                 disabled={locating}
                 title="Use Current Location"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#5C732F] px-3.5 py-3 text-xs font-bold text-white hover:bg-[#4A5D23] disabled:opacity-60 transition"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#5C732F] px-3.5 py-2.5 text-xs font-bold text-white hover:bg-[#4A5D23] disabled:opacity-60 transition"
               >
                 {locating ? (
                   <Loader2 className="h-4 w-4 animate-spin text-[#F2C94C]" />
@@ -610,37 +611,38 @@ export default function DonatePage() {
             </AnimatePresence>
           </div>
 
-          {/* Quantity 1 kg and 0.5 kg side-by-side matching mockup */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {/* Quantity 1 kg and 0.5 kg side-by-side even on phone UI */}
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
             <div>
-              <span className="mb-1 block text-xs font-bold text-[#3E4F1E]">
+              <span className="mb-1 block text-[11px] sm:text-xs font-bold text-[#3E4F1E]">
                 Quantity (₹{settings.price_1kg})
               </span>
-              <div className="flex items-center justify-between rounded-xl border border-[#5C732F]/40 bg-white px-4 py-3">
-                <span className="font-heading text-xl font-extrabold text-[#3E4F1E]">
+              <div className="flex flex-col gap-2 rounded-xl border border-[#5C732F]/40 bg-white px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-3">
+                <span className="font-heading text-lg font-extrabold text-[#3E4F1E] sm:text-xl">
                   1 kg
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center justify-between gap-1.5">
                   <button
                     type="button"
                     onClick={() => setQty1kg((q) => Math.max(0, q - 1))}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#5C732F]/30 bg-[#FBF9EC] text-[#3E4F1E] hover:bg-[#F3EED6]"
+                    className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg border border-[#5C732F]/30 bg-[#FBF9EC] text-[#3E4F1E] hover:bg-[#F3EED6]"
                   >
                     <Minus className="h-3.5 w-3.5" />
                   </button>
                   <input
                     type="number"
+                    inputMode="numeric"
                     min={0}
                     value={qty1kg}
                     onChange={(e) =>
                       setQty1kg(Math.max(0, parseInt(e.target.value || "0", 10)))
                     }
-                    className="w-12 rounded-lg border border-[#5C732F]/25 bg-[#FBF9EC] py-1 text-center font-heading text-base font-extrabold text-[#3E4F1E] outline-none"
+                    className="w-10 sm:w-12 rounded-lg border border-[#5C732F]/25 bg-[#FBF9EC] py-1 text-center font-heading text-base font-extrabold text-[#3E4F1E] outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setQty1kg((q) => q + 1)}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#5C732F] text-white hover:bg-[#4A5D23]"
+                    className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg bg-[#5C732F] text-white hover:bg-[#4A5D23]"
                   >
                     <Plus className="h-3.5 w-3.5" />
                   </button>
@@ -649,23 +651,24 @@ export default function DonatePage() {
             </div>
 
             <div>
-              <span className="mb-1 block text-xs font-bold text-[#3E4F1E]">
+              <span className="mb-1 block text-[11px] sm:text-xs font-bold text-[#3E4F1E]">
                 Quantity (₹{settings.price_half_kg})
               </span>
-              <div className="flex items-center justify-between rounded-xl border border-[#5C732F]/40 bg-white px-4 py-3">
-                <span className="font-heading text-xl font-extrabold text-[#3E4F1E]">
+              <div className="flex flex-col gap-2 rounded-xl border border-[#5C732F]/40 bg-white px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-3">
+                <span className="font-heading text-lg font-extrabold text-[#3E4F1E] sm:text-xl">
                   0.5kg
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center justify-between gap-1.5">
                   <button
                     type="button"
                     onClick={() => setQtyHalfKg((q) => Math.max(0, q - 1))}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#5C732F]/30 bg-[#FBF9EC] text-[#3E4F1E] hover:bg-[#F3EED6]"
+                    className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg border border-[#5C732F]/30 bg-[#FBF9EC] text-[#3E4F1E] hover:bg-[#F3EED6]"
                   >
                     <Minus className="h-3.5 w-3.5" />
                   </button>
                   <input
                     type="number"
+                    inputMode="numeric"
                     min={0}
                     value={qtyHalfKg}
                     onChange={(e) =>
@@ -673,12 +676,12 @@ export default function DonatePage() {
                         Math.max(0, parseInt(e.target.value || "0", 10))
                       )
                     }
-                    className="w-12 rounded-lg border border-[#5C732F]/25 bg-[#FBF9EC] py-1 text-center font-heading text-base font-extrabold text-[#3E4F1E] outline-none"
+                    className="w-10 sm:w-12 rounded-lg border border-[#5C732F]/25 bg-[#FBF9EC] py-1 text-center font-heading text-base font-extrabold text-[#3E4F1E] outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setQtyHalfKg((q) => q + 1)}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#5C732F] text-white hover:bg-[#4A5D23]"
+                    className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg bg-[#5C732F] text-white hover:bg-[#4A5D23]"
                   >
                     <Plus className="h-3.5 w-3.5" />
                   </button>
@@ -692,11 +695,11 @@ export default function DonatePage() {
             <label className="mb-1 block text-xs font-bold text-[#3E4F1E]">
               Total Amount ({totalKg} kg)
             </label>
-            <div className="flex items-center justify-between rounded-xl border border-[#5C732F]/45 bg-white px-4 py-3.5">
+            <div className="flex items-center justify-between rounded-xl border border-[#5C732F]/45 bg-white px-4 py-3">
               <span className="text-xs font-semibold text-[#5C732F]">
                 Payable Amount
               </span>
-              <span className="font-heading text-2xl font-extrabold text-[#3E4F1E]">
+              <span className="font-heading text-xl sm:text-2xl font-extrabold text-[#3E4F1E]">
                 ₹{totalAmount.toLocaleString("en-IN")}
               </span>
             </div>
@@ -708,17 +711,17 @@ export default function DonatePage() {
             </p>
           )}
 
-          {/* PAY NOW & PAY LATER PILL BUTTONS */}
-          <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
+          {/* PAY NOW & PAY LATER PILL BUTTONS side-by-side on phone UI */}
+          <div className="grid grid-cols-2 gap-2.5 pt-1 sm:gap-3 sm:pt-2">
             <motion.button
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#5C732F] px-6 py-3.5 font-heading text-sm font-extrabold uppercase tracking-wider text-white shadow-md hover:bg-[#4A5D23] disabled:opacity-60 transition"
+              className="inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-full bg-[#5C732F] px-3 sm:px-6 py-3 sm:py-3.5 font-heading text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white shadow-md hover:bg-[#4A5D23] disabled:opacity-60 transition"
             >
-              <QrCode className="h-4 w-4 text-[#F2C94C]" />
-              PAY NOW
+              <QrCode className="h-4 w-4 text-[#F2C94C] shrink-0" />
+              <span>PAY NOW</span>
             </motion.button>
 
             <motion.button
@@ -727,14 +730,14 @@ export default function DonatePage() {
               type="button"
               onClick={handlePayLater}
               disabled={submitting}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#5C732F] px-6 py-3.5 font-heading text-sm font-extrabold uppercase tracking-wider text-white shadow-md hover:bg-[#4A5D23] disabled:opacity-60 transition"
+              className="inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-full bg-[#5C732F] px-3 sm:px-6 py-3 sm:py-3.5 font-heading text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white shadow-md hover:bg-[#4A5D23] disabled:opacity-60 transition"
             >
               {submitting ? (
-                <Loader2 className="h-4 w-4 animate-spin text-[#F2C94C]" />
+                <Loader2 className="h-4 w-4 animate-spin text-[#F2C94C] shrink-0" />
               ) : (
-                <Clock className="h-4 w-4 text-[#F2C94C]" />
+                <Clock className="h-4 w-4 text-[#F2C94C] shrink-0" />
               )}
-              PAY LATER
+              <span>PAY LATER</span>
             </motion.button>
           </div>
         </form>

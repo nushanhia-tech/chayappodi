@@ -29,6 +29,13 @@ body {
   font-family: var(--font-montserrat), var(--font-malayalam), ui-sans-serif, system-ui, sans-serif;
   background-color: #FBF9EC;
   color: #2D3B14;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+
+.font-malayalam {
+  font-family: var(--font-malayalam), var(--font-poppins), ui-sans-serif, sans-serif;
+  line-height: 1.45;
 }
 
 /* Subtle golden hexagonal honeycomb pattern matching the Chayappodi Challenge 3.0 poster */

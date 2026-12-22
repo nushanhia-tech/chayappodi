@@ -436,7 +436,7 @@ export default function AdminPage() {
       </div>
 
       {/* Tabs */}
-      <div className="mt-6 flex flex-wrap gap-2 rounded-2xl bg-[#3E4F1E] p-1.5 shadow-md">
+      <div className="mt-6 flex gap-1.5 overflow-x-auto rounded-2xl bg-[#3E4F1E] p-1.5 shadow-md">
         {(
           [
             { id: "overview", label: "Dashboard & Stock", icon: Settings },

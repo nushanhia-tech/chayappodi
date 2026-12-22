@@ -130,7 +130,7 @@ function TrackContent() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Order ID or Phone Number..."
-              className="w-full rounded-full border border-[#5C732F]/35 bg-white py-3.5 pl-12 pr-4 text-sm text-[#2D3B14] shadow-sm outline-none focus:border-[#5C732F] focus:ring-2 focus:ring-[#E8B838]/35"
+              className="w-full rounded-full border border-[#5C732F]/35 bg-white py-3 pl-12 pr-4 text-base sm:text-sm text-[#2D3B14] shadow-sm outline-none focus:border-[#5C732F] focus:ring-2 focus:ring-[#E8B838]/35"
             />
           </div>
           <button
