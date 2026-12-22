@@ -26,7 +26,7 @@ export function TeaParticles() {
       className="pointer-events-none absolute inset-0 overflow-hidden"
       aria-hidden="true"
     >
-      {/* Rising subtle golden steam wisps */}
+      {/* Rising warm golden-olive steam wisps */}
       {STEAM_PATHS.map((s, idx) => (
         <motion.div
           key={`steam-${idx}`}
@@ -34,7 +34,7 @@ export function TeaParticles() {
           initial={{ y: "110%", opacity: 0, scale: 0.7 }}
           animate={{
             y: ["110%", "20%", "-25%"],
-            opacity: [0, 0.14, 0],
+            opacity: [0, 0.22, 0],
             scale: [0.7, 1.15, 1.4],
             x: [0, 18, -14, 8],
           }}
@@ -44,20 +44,20 @@ export function TeaParticles() {
             repeat: Infinity,
             ease: "easeInOut",
           }}
-          className="absolute bottom-0 rounded-full bg-gradient-to-t from-[#D4AF37]/30 via-white/15 to-transparent blur-2xl"
+          className="absolute bottom-0 rounded-full bg-gradient-to-t from-[#E8B838]/35 via-[#5C732F]/15 to-transparent blur-2xl"
         />
       ))}
 
-      {/* Floating tea-leaf / golden dust particles */}
+      {/* Floating tea-leaf particles */}
       {LEAF_PARTICLES.map((p, idx) => (
         <motion.div
           key={`leaf-${idx}`}
           style={{ left: p.left, top: p.top }}
           animate={{
-            y: [0, -28, 0],
+            y: [0, -26, 0],
             x: [0, 14, -10, 0],
             rotate: [0, 25, -15, 0],
-            opacity: [0.2, 0.55, 0.2],
+            opacity: [0.3, 0.65, 0.3],
           }}
           transition={{
             duration: p.duration,
@@ -65,7 +65,7 @@ export function TeaParticles() {
             repeat: Infinity,
             ease: "easeInOut",
           }}
-          className="absolute h-3 w-5 rounded-tl-full rounded-br-full border border-[#D4AF37]/40 bg-[#D4AF37]/20 backdrop-blur-sm"
+          className="absolute h-3 w-5 rounded-tl-full rounded-br-full border border-[#5C732F]/40 bg-[#5C732F]/20 backdrop-blur-sm"
         />
       ))}
     </div>

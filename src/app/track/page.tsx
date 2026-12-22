@@ -38,6 +38,8 @@ function getTimelineSteps(order: Order) {
         ? "Payment Not Received"
         : paymentDone
         ? "Payment Verified"
+        : order.utr_number === "PAY_LATER"
+        ? "Pay Later (Pending)"
         : "Pending Verification",
       done: paymentDone,
       rejected: paymentRejected,
@@ -105,11 +107,13 @@ function TrackContent() {
         animate={{ opacity: 1, y: 0 }}
         className="text-center"
       >
-        <h1 className="font-heading text-3xl font-extrabold text-[#0B1F3A] sm:text-4xl">
+        <h1 className="font-heading text-3xl font-extrabold text-[#3E4F1E] sm:text-4xl">
           Track Your Chayappodi Order
         </h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Enter your Order ID (e.g. <span className="font-mono font-semibold">CHY-2026-1042</span>) or your 10-digit Phone Number.
+        <p className="mt-2 text-sm text-[#4A5D23]">
+          Enter your Order ID (e.g.{" "}
+          <span className="font-mono font-semibold">CHY-2026-1042</span>) or
+          your 10-digit Phone Number.
         </p>
 
         <form
@@ -120,19 +124,19 @@ function TrackContent() {
           className="mx-auto mt-7 flex max-w-xl flex-col gap-3 sm:flex-row"
         >
           <div className="relative flex-1">
-            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#5C732F]" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Order ID or Phone Number..."
-              className="w-full rounded-2xl border border-slate-200 bg-white py-3.5 pl-12 pr-4 text-sm text-[#0B1F3A] shadow-sm outline-none focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25"
+              className="w-full rounded-full border border-[#5C732F]/35 bg-white py-3.5 pl-12 pr-4 text-sm text-[#2D3B14] shadow-sm outline-none focus:border-[#5C732F] focus:ring-2 focus:ring-[#E8B838]/35"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="rounded-2xl bg-[#0B1F3A] px-7 py-3.5 font-heading text-sm font-bold text-[#D4AF37] shadow-md hover:bg-[#132F54] disabled:opacity-60 transition"
+            className="rounded-full bg-[#5C732F] px-8 py-3.5 font-heading text-sm font-bold text-white shadow-md hover:bg-[#4A5D23] disabled:opacity-60 transition"
           >
             {loading ? "Searching..." : "Track Order"}
           </button>
@@ -141,8 +145,8 @@ function TrackContent() {
 
       <div className="mt-10 space-y-6">
         {searched && results.length === 0 && (
-          <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
-            <p className="font-heading text-base font-bold text-[#0B1F3A]">
+          <div className="rounded-3xl border border-[#5C732F]/20 bg-white p-10 text-center shadow-sm">
+            <p className="font-heading text-base font-bold text-[#3E4F1E]">
               No matching orders found
             </p>
             <p className="mt-1 text-xs text-slate-500">
@@ -159,14 +163,14 @@ function TrackContent() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: idx * 0.08 }}
-              className="rounded-3xl border border-slate-200 bg-white p-6 shadow-md sm:p-8"
+              className="rounded-3xl border border-[#5C732F]/25 bg-white p-6 shadow-md sm:p-8"
             >
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-widest text-[#D4AF37]">
+                  <span className="text-xs font-bold uppercase tracking-widest text-[#5C732F]">
                     Order ID
                   </span>
-                  <h2 className="font-heading text-xl font-extrabold text-[#0B1F3A]">
+                  <h2 className="font-heading text-xl font-extrabold text-[#3E4F1E]">
                     {order.order_code}
                   </h2>
                 </div>
@@ -179,7 +183,7 @@ function TrackContent() {
                       year: "numeric",
                     })}
                   </span>
-                  <span className="font-heading text-lg font-bold text-[#0B1F3A]">
+                  <span className="font-heading text-lg font-bold text-[#5C732F]">
                     ₹{order.total_amount.toLocaleString("en-IN")}
                   </span>
                 </div>
@@ -199,8 +203,8 @@ function TrackContent() {
                         step.rejected
                           ? "border-rose-200 bg-rose-50 text-rose-700"
                           : step.done
-                          ? "border-[#D4AF37] bg-[#0B1F3A] text-white shadow-md"
-                          : "border-slate-200 bg-slate-50 text-slate-400"
+                          ? "border-[#5C732F] bg-[#5C732F] text-white shadow-md"
+                          : "border-[#5C732F]/20 bg-[#FBF9EC] text-[#4A5D23]/60"
                       }`}
                     >
                       <div
@@ -208,8 +212,8 @@ function TrackContent() {
                           step.rejected
                             ? "bg-rose-100 text-rose-600"
                             : step.done
-                            ? "bg-[#D4AF37] text-[#0B1F3A]"
-                            : "bg-slate-200 text-slate-500"
+                            ? "bg-[#E8B838] text-[#2D3B14]"
+                            : "bg-[#5C732F]/10 text-[#5C732F]"
                         }`}
                       >
                         <Icon className="h-4 w-4" />
@@ -223,27 +227,27 @@ function TrackContent() {
               </div>
 
               {/* Order Summary */}
-              <div className="mt-6 grid grid-cols-2 gap-4 rounded-2xl bg-slate-50 p-4 text-xs sm:grid-cols-4">
+              <div className="mt-6 grid grid-cols-2 gap-4 rounded-2xl bg-[#FBF9EC] p-4 text-xs sm:grid-cols-4">
                 <div>
                   <span className="text-slate-400 block">Contributor</span>
-                  <span className="font-bold text-[#0B1F3A]">{order.name}</span>
+                  <span className="font-bold text-[#3E4F1E]">{order.name}</span>
                 </div>
                 <div>
                   <span className="text-slate-400 block">Quantity</span>
-                  <span className="font-bold text-[#0B1F3A]">
+                  <span className="font-bold text-[#3E4F1E]">
                     {order.total_kg} kg ({order.qty_1kg}×1kg,{" "}
                     {order.qty_half_kg}×0.5kg)
                   </span>
                 </div>
                 <div>
                   <span className="text-slate-400 block">Place</span>
-                  <span className="font-bold text-[#0B1F3A]">
+                  <span className="font-bold text-[#3E4F1E]">
                     {order.place}
                   </span>
                 </div>
                 <div>
                   <span className="text-slate-400 block">Care Of (C/O)</span>
-                  <span className="font-bold text-[#0B1F3A]">
+                  <span className="font-bold text-[#3E4F1E]">
                     {order.is_care_of && order.care_of_name
                       ? order.care_of_name
                       : "Direct"}
@@ -262,7 +266,7 @@ export default function TrackPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-4xl px-4 py-16 text-center text-sm text-slate-500">
+        <div className="mx-auto max-w-4xl px-4 py-16 text-center text-sm text-[#4A5D23]">
           Loading order tracker...
         </div>
       }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Poppins, Montserrat } from "next/font/google";
+import { Poppins, Montserrat, Noto_Sans_Malayalam } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -16,10 +16,16 @@ const montserrat = Montserrat({
   variable: "--font-montserrat",
 });
 
+const malayalam = Noto_Sans_Malayalam({
+  subsets: ["malayalam"],
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-malayalam",
+});
+
 export const metadata: Metadata = {
-  title: "Chayappodi Donation Programme | Brew Hope & Community",
+  title: "Chayappodi Challenge 3.0 | Noorul Hidaya Donation Programme",
   description:
-    "Support the Chayappodi (Tea Powder) Donation Programme. Contribute 1 kg & 0.5 kg tea powder packets, pay seamlessly via UPI, and track your order live.",
+    "Noorul Hidaya Chayappodi Challenge 3.0 — Contribute 1 kg & 0.5 kg tea powder packets, pay via UPI or Pay Later, and track your order live.",
 };
 
 export default function RootLayout({
@@ -30,9 +36,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${poppins.variable} ${montserrat.variable} h-full scroll-smooth antialiased`}
+      className={`${poppins.variable} ${montserrat.variable} ${malayalam.variable} h-full scroll-smooth antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#F8FAFC] text-[#0B1F3A] font-sans selection:bg-[#D4AF37]/30 selection:text-[#0B1F3A]">
+      <body className="min-h-full flex flex-col hex-pattern text-[#2D3B14] selection:bg-[#E8B838]/35 selection:text-[#2D3B14]">
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />

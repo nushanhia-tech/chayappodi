@@ -1,30 +1,40 @@
 @import "tailwindcss";
 
 :root {
-  --navy: #0B1F3A;
-  --navy-light: #132F54;
-  --gold: #D4AF37;
-  --gold-light: #F3E3A2;
+  --cream: #FBF9EC;
+  --cream-dark: #F3EED6;
+  --olive: #5C732F;
+  --olive-dark: #3E4F1E;
+  --olive-light: #728C3C;
+  --gold: #E8B838;
+  --coral: #E05A47;
   --white: #FFFFFF;
 }
 
 @theme inline {
-  --color-navy: var(--navy);
-  --color-navy-light: var(--navy-light);
+  --color-cream: var(--cream);
+  --color-olive: var(--olive);
+  --color-olive-dark: var(--olive-dark);
   --color-gold: var(--gold);
-  --color-gold-light: var(--gold-light);
-  --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --color-coral: var(--coral);
+  --font-sans: var(--font-montserrat), var(--font-malayalam), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-poppins), var(--font-malayalam), ui-sans-serif, system-ui, sans-serif;
 }
 
 h1, h2, h3, h4, h5, h6, .font-heading {
-  font-family: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-poppins), var(--font-malayalam), ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
-  font-family: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
-  background-color: #F8FAFC;
-  color: #0B1F3A;
+  font-family: var(--font-montserrat), var(--font-malayalam), ui-sans-serif, system-ui, sans-serif;
+  background-color: #FBF9EC;
+  color: #2D3B14;
+}
+
+/* Subtle golden hexagonal honeycomb pattern matching the Chayappodi Challenge 3.0 poster */
+.hex-pattern {
+  background-color: #FBF9EC;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23E8B838' stroke-opacity='0.22' stroke-width='1.2'/%3E%3Cpath d='M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' fill='none' stroke='%23E8B838' stroke-opacity='0.14' stroke-width='1'/%3E%3C/svg%3E");
 }
 
 /* Custom scrollbar */
@@ -33,12 +43,12 @@ body {
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #F3EED6;
 }
 ::-webkit-scrollbar-thumb {
-  background: #0B1F3A;
+  background: #5C732F;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #D4AF37;
+  background: #E8B838;
 }

@@ -44,16 +44,16 @@ function escapeCsv(val: string | number | null | undefined): string {
 
 function createStyledPdf(title: string, subtitle: string): jsPDF {
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-  // Navy header banner
-  doc.setFillColor(11, 31, 58);
+  // Olive green header banner
+  doc.setFillColor(92, 115, 47);
   doc.rect(0, 0, 210, 30, "F");
-  doc.setFillColor(212, 175, 55);
+  doc.setFillColor(232, 184, 56);
   doc.rect(0, 30, 210, 1.5, "F");
 
-  doc.setTextColor(212, 175, 55);
+  doc.setTextColor(242, 201, 76);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(10);
-  doc.text("CHAYAPPODI DONATION PROGRAMME", 14, 11);
+  doc.text("NOORUL HIDAYA CHAYAPPODI CHALLENGE 3.0", 14, 11);
 
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(16);
@@ -112,7 +112,7 @@ export function exportReportPdf(
         `${r.kg} kg`,
         formatCurrency(r.amount),
       ]),
-      headStyles: { fillColor: [11, 31, 58], textColor: [212, 175, 55] },
+      headStyles: { fillColor: [92, 115, 47], textColor: [255, 255, 255] },
       alternateRowStyles: { fillColor: [248, 250, 252] },
       styles: { fontSize: 9 },
     });
@@ -162,7 +162,7 @@ export function exportReportPdf(
         `${r.kg} kg`,
         formatCurrency(r.amount),
       ]),
-      headStyles: { fillColor: [11, 31, 58], textColor: [212, 175, 55] },
+      headStyles: { fillColor: [92, 115, 47], textColor: [255, 255, 255] },
       alternateRowStyles: { fillColor: [248, 250, 252] },
       styles: { fontSize: 8.5 },
     });
@@ -192,7 +192,7 @@ export function exportReportPdf(
         o.order_status.toUpperCase(),
         formatCurrency(o.total_amount),
       ]),
-      headStyles: { fillColor: [11, 31, 58], textColor: [212, 175, 55] },
+      headStyles: { fillColor: [92, 115, 47], textColor: [255, 255, 255] },
       alternateRowStyles: { fillColor: [248, 250, 252] },
       styles: { fontSize: 7.5 },
     });
@@ -220,7 +220,7 @@ export function exportReportPdf(
         formatCurrency(r.pendingAmount),
         formatCurrency(r.totalAmount),
       ]),
-      headStyles: { fillColor: [11, 31, 58], textColor: [212, 175, 55] },
+      headStyles: { fillColor: [92, 115, 47], textColor: [255, 255, 255] },
       alternateRowStyles: { fillColor: [248, 250, 252] },
       styles: { fontSize: 9 },
     });
@@ -244,7 +244,7 @@ export function exportReportPdf(
       ["Total Tea Powder Donated / Sold", `${stats.totalKgDonated} kg`],
       ["Current Stock Available", `${stats.currentStockKg} kg`],
     ],
-    headStyles: { fillColor: [11, 31, 58], textColor: [212, 175, 55] },
+    headStyles: { fillColor: [92, 115, 47], textColor: [255, 255, 255] },
     styles: { fontSize: 10 },
   });
 
@@ -265,7 +265,7 @@ export function exportReportPdf(
       `${l.change_kg > 0 ? "+" : ""}${l.change_kg} kg`,
       l.note || "-",
     ]),
-    headStyles: { fillColor: [11, 31, 58], textColor: [212, 175, 55] },
+    headStyles: { fillColor: [92, 115, 47], textColor: [255, 255, 255] },
     alternateRowStyles: { fillColor: [248, 250, 252] },
     styles: { fontSize: 8.5 },
   });

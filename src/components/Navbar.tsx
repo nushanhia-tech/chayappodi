@@ -18,28 +18,33 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-[#D4AF37]/20 bg-[#0B1F3A]/95 backdrop-blur-md text-white shadow-lg">
+    <header className="sticky top-0 z-50 w-full border-b border-[#5C732F]/20 bg-[#FBF9EC]/90 backdrop-blur-md text-[#2D3B14] shadow-sm">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-3 group">
           <motion.div
             whileHover={{ rotate: 12, scale: 1.08 }}
             transition={{ type: "spring", stiffness: 300 }}
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#D4AF37] to-[#b59124] text-[#0B1F3A] shadow-md shadow-[#D4AF37]/25"
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#5C732F] text-[#FBF9EC] shadow-md shadow-[#5C732F]/25"
           >
             <Coffee className="h-5 w-5" />
           </motion.div>
           <div>
-            <span className="font-heading text-lg font-bold tracking-tight text-white block leading-none">
-              Chayappodi
-            </span>
-            <span className="text-[11px] font-medium tracking-widest uppercase text-[#D4AF37]">
-              Donation Programme
+            <div className="flex items-center gap-1.5">
+              <span className="font-heading text-lg font-extrabold tracking-tight text-[#3E4F1E] leading-none">
+                Chayappodi
+              </span>
+              <span className="rounded-md bg-[#E05A47] px-1.5 py-0.5 text-[10px] font-extrabold text-white">
+                3.0
+              </span>
+            </div>
+            <span className="text-[10px] font-bold tracking-widest uppercase text-[#5C732F]">
+              Noorul Hidaya Challenge
             </span>
           </div>
         </Link>
 
         {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-2">
+        <nav className="hidden md:flex items-center gap-1.5">
           {navLinks.map((link) => {
             const active = pathname === link.href;
             const Icon = link.icon;
@@ -47,17 +52,17 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`relative flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-colors ${
+                className={`relative flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
                   active
-                    ? "text-[#0B1F3A]"
-                    : "text-slate-200 hover:text-[#D4AF37]"
+                    ? "text-white"
+                    : "text-[#3E4F1E] hover:bg-[#5C732F]/10"
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="nav-pill"
                     transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                    className="absolute inset-0 rounded-xl bg-[#D4AF37] shadow-sm"
+                    className="absolute inset-0 rounded-full bg-[#5C732F] shadow-sm"
                   />
                 )}
                 <Icon className="relative z-10 h-4 w-4" />
@@ -71,7 +76,7 @@ export function Navbar() {
         <button
           type="button"
           onClick={() => setOpen((prev) => !prev)}
-          className="md:hidden rounded-xl border border-white/15 p-2 text-white hover:bg-white/10 transition"
+          className="md:hidden rounded-xl border border-[#5C732F]/25 p-2 text-[#3E4F1E] hover:bg-[#5C732F]/10 transition"
           aria-label="Toggle Menu"
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -86,7 +91,7 @@ export function Navbar() {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="overflow-hidden border-t border-white/10 bg-[#0B1F3A] md:hidden"
+            className="overflow-hidden border-t border-[#5C732F]/15 bg-[#FBF9EC] md:hidden"
           >
             <div className="flex flex-col gap-1.5 px-4 py-3">
               {navLinks.map((link) => {
@@ -99,8 +104,8 @@ export function Navbar() {
                     onClick={() => setOpen(false)}
                     className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition ${
                       active
-                        ? "bg-[#D4AF37] text-[#0B1F3A]"
-                        : "text-slate-200 hover:bg-white/10"
+                        ? "bg-[#5C732F] text-white"
+                        : "text-[#3E4F1E] hover:bg-[#5C732F]/10"
                     }`}
                   >
                     <Icon className="h-4 w-4" />

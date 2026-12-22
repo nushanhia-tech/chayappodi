@@ -1,18 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" fill="none">
-  <defs>
-    <linearGradient id="bg3" x1="0" y1="0" x2="1200" y2="600" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#081629"/>
-      <stop offset="100%" stop-color="#14325B"/>
-    </linearGradient>
-  </defs>
-  <rect width="1200" height="600" fill="url(#bg3)"/>
-  <rect x="60" y="60" width="1080" height="480" rx="28" stroke="#D4AF37" stroke-opacity="0.4" stroke-width="2"/>
-  <text x="110" y="190" fill="#D4AF37" font-family="sans-serif" font-size="22" font-weight="700" letter-spacing="4">TRANSPARENT • TRACKABLE • VERIFIED</text>
-  <text x="110" y="275" fill="#FFFFFF" font-family="sans-serif" font-size="52" font-weight="800">Instant UPI &amp;</text>
-  <text x="110" y="345" fill="#FFFFFF" font-family="sans-serif" font-size="52" font-weight="800">Live Order Tracking</text>
-  <text x="110" y="410" fill="#CBD5E1" font-family="sans-serif" font-size="24">Contribute directly or via Care Of (C/O) and follow every step to delivery.</text>
+  <rect width="1200" height="600" fill="#FBF9EC"/>
+  <rect x="55" y="55" width="1090" height="490" rx="28" stroke="#5C732F" stroke-opacity="0.35" stroke-width="2"/>
+  <text x="110" y="185" fill="#5C732F" font-family="sans-serif" font-size="22" font-weight="700" letter-spacing="4">PAY NOW OR PAY LATER</text>
+  <text x="110" y="270" fill="#3E4F1E" font-family="sans-serif" font-size="52" font-weight="800">Instant UPI &amp;</text>
+  <text x="110" y="340" fill="#5C732F" font-family="sans-serif" font-size="52" font-weight="800">Live Order Tracking</text>
+  <text x="110" y="405" fill="#4A5D23" font-family="sans-serif" font-size="24">Contribute directly or via Care Of (C/O) and follow every step to delivery.</text>
   <g transform="translate(910, 260)">
-    <circle cx="0" cy="0" r="85" stroke="#D4AF37" stroke-width="4" fill="#D4AF37" fill-opacity="0.1"/>
-    <path d="M-32 4 L-10 26 L36 -24" stroke="#D4AF37" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <circle cx="0" cy="0" r="85" stroke="#5C732F" stroke-width="5" fill="#5C732F" fill-opacity="0.1"/>
+    <path d="M-32 4 L-10 26 L36 -24" stroke="#5C732F" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
   </g>
 </svg>

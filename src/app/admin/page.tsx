@@ -310,12 +310,12 @@ export default function AdminPage() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="w-full rounded-3xl border border-slate-200 bg-white p-8 shadow-xl"
+          className="w-full rounded-[28px] border border-[#5C732F]/25 bg-[#FBF9EC] p-8 shadow-xl"
         >
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0B1F3A] text-[#D4AF37]">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#5C732F] text-[#F2C94C]">
             <Lock className="h-7 w-7" />
           </div>
-          <h1 className="mt-4 text-center font-heading text-2xl font-extrabold text-[#0B1F3A]">
+          <h1 className="mt-4 text-center font-heading text-2xl font-extrabold text-[#3E4F1E]">
             Admin Portal Login
           </h1>
           <p className="mt-1 text-center text-xs text-slate-500">
@@ -404,7 +404,7 @@ export default function AdminPage() {
             <button
               type="submit"
               disabled={authLoading}
-              className="w-full rounded-2xl bg-[#0B1F3A] py-3.5 font-heading text-sm font-bold text-[#D4AF37] shadow-md hover:bg-[#132F54] disabled:opacity-60 transition"
+              className="w-full rounded-full bg-[#5C732F] py-3.5 font-heading text-sm font-bold text-white shadow-md hover:bg-[#4A5D23] disabled:opacity-60 transition"
             >
               {authLoading ? "Signing in..." : "Sign In to Admin"}
             </button>
@@ -419,24 +419,24 @@ export default function AdminPage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#D4AF37]">
-            <ShieldCheck className="h-4 w-4" /> Admin Control Center
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#5C732F]">
+            <ShieldCheck className="h-4 w-4 text-[#E8B838]" /> Admin Control Center
           </span>
-          <h1 className="font-heading text-2xl font-extrabold text-[#0B1F3A] sm:text-3xl">
+          <h1 className="font-heading text-2xl font-extrabold text-[#3E4F1E] sm:text-3xl">
             Chayappodi Management Portal
           </h1>
         </div>
         <button
           type="button"
           onClick={handleLogout}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
+          className="inline-flex items-center gap-2 rounded-full border border-[#5C732F]/25 bg-white px-4 py-2.5 text-xs font-bold text-[#3E4F1E] hover:bg-[#F3EED6] transition"
         >
           <LogOut className="h-4 w-4" /> Logout
         </button>
       </div>
 
       {/* Tabs */}
-      <div className="mt-6 flex flex-wrap gap-2 rounded-2xl bg-[#0B1F3A] p-1.5 shadow-md">
+      <div className="mt-6 flex flex-wrap gap-2 rounded-2xl bg-[#3E4F1E] p-1.5 shadow-md">
         {(
           [
             { id: "overview", label: "Dashboard & Stock", icon: Settings },
@@ -453,13 +453,13 @@ export default function AdminPage() {
               type="button"
               onClick={() => setTab(t.id)}
               className={`relative flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition sm:text-sm ${
-                active ? "text-[#0B1F3A]" : "text-slate-300 hover:text-white"
+                active ? "text-[#2D3B14]" : "text-[#F3EED6] hover:text-white"
               }`}
             >
               {active && (
                 <motion.span
                   layoutId="admin-tab-pill"
-                  className="absolute inset-0 rounded-xl bg-[#D4AF37]"
+                  className="absolute inset-0 rounded-xl bg-[#E8B838]"
                   transition={{ type: "spring", stiffness: 360, damping: 28 }}
                 />
               )}
@@ -523,12 +523,12 @@ export default function AdminPage() {
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-[#D4AF37]/40 bg-[#0B1F3A] p-5 text-white shadow-sm">
+                <div className="rounded-2xl border border-[#E8B838]/50 bg-[#5C732F] p-5 text-white shadow-sm">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase text-[#D4AF37]">
+                    <span className="text-xs font-bold uppercase text-[#F2C94C]">
                       Stock Available
                     </span>
-                    <CheckCircle2 className="h-5 w-5 text-[#D4AF37]" />
+                    <CheckCircle2 className="h-5 w-5 text-[#F2C94C]" />
                   </div>
                   <p className="mt-2 font-heading text-2xl font-extrabold">
                     {stats.currentStockKg} kg
@@ -571,9 +571,9 @@ export default function AdminPage() {
                     <button
                       type="submit"
                       disabled={savingStock}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0B1F3A] px-4 py-2.5 text-xs font-bold text-[#D4AF37] hover:bg-[#132F54] transition"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#5C732F] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#4A5D23] transition"
                     >
-                      <PlusCircle className="h-4 w-4" />
+                      <PlusCircle className="h-4 w-4 text-[#F2C94C]" />
                       Add Stock
                     </button>
                   </form>
@@ -752,7 +752,7 @@ export default function AdminPage() {
                       <button
                         type="submit"
                         disabled={savingSettings}
-                        className="rounded-xl bg-[#D4AF37] px-6 py-2.5 font-heading text-xs font-bold text-[#0B1F3A] shadow hover:bg-[#e5c453] transition"
+                        className="rounded-full bg-[#5C732F] px-6 py-2.5 font-heading text-xs font-bold text-white shadow hover:bg-[#4A5D23] transition"
                       >
                         {savingSettings ? "Saving..." : "Save Settings"}
                       </button>
@@ -996,10 +996,10 @@ export default function AdminPage() {
                   className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:shadow-md transition"
                 >
                   <div>
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0B1F3A] text-[#D4AF37]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#5C732F] text-[#F2C94C]">
                       <ArrowDownToLine className="h-5 w-5" />
                     </div>
-                    <h3 className="mt-4 font-heading text-base font-bold text-[#0B1F3A]">
+                    <h3 className="mt-4 font-heading text-base font-bold text-[#3E4F1E]">
                       {r.title}
                     </h3>
                     <p className="mt-1.5 text-xs text-slate-500 leading-relaxed">
@@ -1011,14 +1011,14 @@ export default function AdminPage() {
                     <button
                       type="button"
                       onClick={() => exportReportPdf(r.type, orders, stockLogs)}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#0B1F3A] px-3.5 py-2.5 text-xs font-bold text-[#D4AF37] hover:bg-[#132F54] transition"
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#5C732F] px-3.5 py-2.5 text-xs font-bold text-white hover:bg-[#4A5D23] transition"
                     >
-                      <Download className="h-3.5 w-3.5" /> A4 PDF
+                      <Download className="h-3.5 w-3.5 text-[#F2C94C]" /> A4 PDF
                     </button>
                     <button
                       type="button"
                       onClick={() => exportReportCsv(r.type, orders, stockLogs)}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-[#0B1F3A] hover:bg-slate-100 transition"
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#5C732F]/25 bg-[#FBF9EC] px-3.5 py-2.5 text-xs font-bold text-[#3E4F1E] hover:bg-[#F3EED6] transition"
                     >
                       <FileSpreadsheet className="h-3.5 w-3.5" /> CSV
                     </button>
