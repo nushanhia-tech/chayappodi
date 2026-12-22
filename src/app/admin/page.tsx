@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   AlertTriangle,
   ArrowDownToLine,
+  ArrowLeft,
   ArrowUp,
   ArrowDown,
   CheckCircle2,
@@ -111,7 +112,7 @@ export default function AdminPage() {
   } | null>(null);
   const [savingPin, setSavingPin] = useState(false);
 
-  const [tab, setTab] = useState<AdminTab>("dashboard");
+  const [tab, setTab] = useState<AdminTab | null>(null);
   const [rewardsSubTab, setRewardsSubTab] = useState<"donors" | "care_of">("donors");
   const [orders, setOrders] = useState<Order[]>([]);
   const [stockLogs, setStockLogs] = useState<StockLog[]>([]);
@@ -517,70 +518,6 @@ export default function AdminPage() {
         </button>
       </div>
 
-      {/* 6 Animated Olive-Green Launcher Tiles (3x2 on Phone, 6x1 on Desktop) */}
-      <div className="mt-6 grid grid-cols-3 gap-3.5 sm:gap-5 lg:grid-cols-6">
-        {(
-          [
-            { id: "dashboard", label: "Dashboard", icon: LayoutGrid, tilt: -3 },
-            { id: "reports", label: "Report", icon: ClipboardList, tilt: 2 },
-            { id: "rewards", label: "Rewards", icon: Gift, tilt: -2 },
-            { id: "orders", label: "Orders", icon: PackageCheck, tilt: 3 },
-            { id: "stock", label: "Stock", icon: TrendingUp, tilt: -3 },
-            { id: "settings", label: "Settings", icon: Settings, tilt: 2 },
-          ] as const
-        ).map((t, index) => {
-          const Icon = t.icon;
-          const active = tab === t.id;
-          return (
-            <motion.button
-              key={t.id}
-              type="button"
-              onClick={() => setTab(t.id)}
-              initial={{ opacity: 0, y: 18, scale: 0.9, rotate: t.tilt * 2 }}
-              animate={{
-                opacity: 1,
-                y: 0,
-                scale: active ? 1.04 : 1,
-                rotate: active ? 0 : t.tilt,
-              }}
-              whileHover={{ scale: 1.07, rotate: 0, y: -4 }}
-              whileTap={{ scale: 0.94 }}
-              transition={{
-                type: "spring",
-                stiffness: 320,
-                damping: 22,
-                delay: index * 0.04,
-              }}
-              className={`group relative flex aspect-square flex-col items-center justify-center gap-2 rounded-[22px] sm:rounded-[26px] bg-[#5C732F] p-3 text-white shadow-lg transition-shadow ${
-                active
-                  ? "ring-4 ring-[#E8B838] shadow-xl shadow-[#5C732F]/35"
-                  : "opacity-90 hover:opacity-100 hover:shadow-xl"
-              }`}
-            >
-              {active && (
-                <motion.span
-                  layoutId="admin-active-dot"
-                  className="absolute top-2.5 right-2.5 h-2.5 w-2.5 rounded-full bg-[#F2C94C] shadow"
-                />
-              )}
-              <motion.div
-                animate={active ? { y: [0, -3, 0] } : { y: 0 }}
-                transition={{
-                  duration: 1.8,
-                  repeat: active ? Infinity : 0,
-                  ease: "easeInOut",
-                }}
-              >
-                <Icon className="h-7 w-7 sm:h-9 sm:w-9 stroke-[1.9] text-white" />
-              </motion.div>
-              <span className="font-heading text-xs sm:text-sm font-bold tracking-wide text-white">
-                {t.label}
-              </span>
-            </motion.button>
-          );
-        })}
-      </div>
-
       {actionError && (
         <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
           <span>{actionError}</span>
@@ -598,8 +535,85 @@ export default function AdminPage() {
         <div className="py-20 text-center text-sm text-slate-500">
           Loading programme data...
         </div>
+      ) : tab === null ? (
+        /* 6 Animated Olive-Green Launcher Tiles (3x2 on Phone & Desktop) */
+        <motion.div
+          key="launcher"
+          initial={{ opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="mx-auto mt-10 max-w-3xl"
+        >
+          <div className="grid grid-cols-3 gap-4 sm:gap-7">
+            {(
+              [
+                { id: "dashboard", label: "Dashboard", icon: LayoutGrid, tilt: -4 },
+                { id: "reports", label: "Report", icon: ClipboardList, tilt: 3 },
+                { id: "rewards", label: "Rewards", icon: Gift, tilt: -3 },
+                { id: "orders", label: "Orders", icon: PackageCheck, tilt: 4 },
+                { id: "stock", label: "Stock", icon: TrendingUp, tilt: -4 },
+                { id: "settings", label: "Settings", icon: Settings, tilt: 3 },
+              ] as const
+            ).map((t, index) => {
+              const Icon = t.icon;
+              return (
+                <motion.button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTab(t.id)}
+                  initial={{ opacity: 0, y: 24, scale: 0.85, rotate: t.tilt * 2 }}
+                  animate={{ opacity: 1, y: 0, scale: 1, rotate: t.tilt }}
+                  whileHover={{ scale: 1.08, rotate: 0, y: -6 }}
+                  whileTap={{ scale: 0.93 }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 320,
+                    damping: 20,
+                    delay: index * 0.05,
+                  }}
+                  className="group relative flex aspect-square flex-col items-center justify-center gap-2.5 rounded-[24px] sm:rounded-[32px] bg-[#5C732F] p-4 text-white shadow-xl shadow-[#5C732F]/25 hover:bg-[#4A5D23] hover:shadow-2xl transition-colors"
+                >
+                  <motion.div
+                    whileHover={{ rotate: [0, -8, 8, 0] }}
+                    transition={{ duration: 0.4 }}
+                  >
+                    <Icon className="h-8 w-8 sm:h-12 sm:w-12 stroke-[1.8] text-white" />
+                  </motion.div>
+                  <span className="font-heading text-xs sm:text-base font-bold tracking-wide text-white">
+                    {t.label}
+                  </span>
+                </motion.button>
+              );
+            })}
+          </div>
+        </motion.div>
       ) : (
-        <AnimatePresence mode="wait">
+        <div>
+          {/* Dedicated Section Top Bar with Back Button */}
+          <div className="mt-6 flex items-center justify-between rounded-2xl border border-[#5C732F]/20 bg-white px-4 py-3 shadow-sm">
+            <button
+              type="button"
+              onClick={() => setTab(null)}
+              className="inline-flex items-center gap-2 rounded-full bg-[#5C732F] px-4 py-2 font-heading text-xs font-bold text-white shadow hover:bg-[#4A5D23] transition"
+            >
+              <ArrowLeft className="h-4 w-4 text-[#F2C94C]" />
+              Back to Menu
+            </button>
+            <span className="font-heading text-sm font-extrabold uppercase tracking-wider text-[#3E4F1E]">
+              {tab === "dashboard"
+                ? "Dashboard"
+                : tab === "reports"
+                ? "Reports"
+                : tab === "rewards"
+                ? "Rewards"
+                : tab === "orders"
+                ? "Orders"
+                : tab === "stock"
+                ? "Stock"
+                : "Settings"}
+            </span>
+          </div>
+
+          <AnimatePresence mode="wait">
           {/* 1. DASHBOARD */}
           {tab === "dashboard" && (
             <motion.div
@@ -1538,6 +1552,7 @@ export default function AdminPage() {
             </motion.div>
           )}
         </AnimatePresence>
+        </div>
       )}
 
       {/* Remove All Data Confirmation Modal */}
