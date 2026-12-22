@@ -10,7 +10,6 @@ import {
   Coffee,
   Crown,
   Medal,
-  PackageCheck,
   PackageSearch,
   ShieldCheck,
   Users,
@@ -83,7 +82,7 @@ export default function HomePage() {
   }, []);
 
   const topThree = leaderboard.slice(0, 3);
-  const restList = leaderboard.slice(3, 10);
+  const restList = leaderboard.slice(3);
 
   return (
     <div className="flex flex-col">
@@ -237,26 +236,26 @@ export default function HomePage() {
         <div className="relative z-10 flex justify-center pb-1">
           <a
             href="#impact"
-            className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-[#5C732F]/70 hover:text-[#3E4F1E] transition"
+            className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-[#5C732F]/75 hover:text-[#3E4F1E] transition"
           >
-            <span>Impact &amp; Leaderboard</span>
+            <span>View Leaderboard</span>
             <ChevronDown className="h-3.5 w-3.5 animate-bounce" />
           </a>
         </div>
       </section>
 
-      {/* LIVE IMPACT COUNTERS & LEADERBOARD (Below the fold) */}
+      {/* LIVE IMPACT COUNTERS (Donated & Contributors only, no stock) */}
       <section
         id="impact"
-        className="border-t border-[#5C732F]/15 bg-[#FBF9EC]/80 px-4 py-12 sm:px-6 lg:px-8"
+        className="border-t border-[#5C732F]/15 bg-[#FBF9EC]/80 px-4 py-10 sm:px-6 lg:px-8"
       >
-        <div className="mx-auto max-w-4xl">
-          <div className="grid grid-cols-3 gap-2.5 sm:gap-5">
-            <div className="rounded-2xl border border-[#5C732F]/20 bg-white p-3.5 sm:p-6 text-center shadow-sm">
-              <div className="mx-auto mb-2 flex h-8 w-8 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-[#5C732F]/10 text-[#5C732F]">
+        <div className="mx-auto max-w-2xl">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5">
+            <div className="rounded-2xl border border-[#5C732F]/20 bg-white p-4 sm:p-6 text-center shadow-sm">
+              <div className="mx-auto mb-2 flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-[#5C732F]/10 text-[#5C732F]">
                 <Coffee className="h-4 w-4 sm:h-5 sm:w-5" />
               </div>
-              <p className="font-heading text-lg font-extrabold text-[#3E4F1E] sm:text-3xl">
+              <p className="font-heading text-xl font-extrabold text-[#3E4F1E] sm:text-3xl">
                 {loading ? (
                   "—"
                 ) : (
@@ -267,40 +266,20 @@ export default function HomePage() {
                   />
                 )}
               </p>
-              <p className="mt-0.5 text-[9px] sm:text-xs font-bold uppercase tracking-wider text-[#5C732F]">
-                Donated
+              <p className="mt-0.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5C732F]">
+                Total kg Donated
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[#5C732F]/20 bg-white p-3.5 sm:p-6 text-center shadow-sm">
-              <div className="mx-auto mb-2 flex h-8 w-8 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-[#E8B838]/20 text-[#9A740F]">
+            <div className="rounded-2xl border border-[#5C732F]/20 bg-white p-4 sm:p-6 text-center shadow-sm">
+              <div className="mx-auto mb-2 flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-[#E8B838]/20 text-[#9A740F]">
                 <Users className="h-4 w-4 sm:h-5 sm:w-5" />
               </div>
-              <p className="font-heading text-lg font-extrabold text-[#3E4F1E] sm:text-3xl">
+              <p className="font-heading text-xl font-extrabold text-[#3E4F1E] sm:text-3xl">
                 {loading ? "—" : <AnimatedCounter value={stats.totalContributors} />}
               </p>
-              <p className="mt-0.5 text-[9px] sm:text-xs font-bold uppercase tracking-wider text-[#5C732F]">
-                Contributors
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-[#5C732F]/20 bg-white p-3.5 sm:p-6 text-center shadow-sm">
-              <div className="mx-auto mb-2 flex h-8 w-8 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-[#5C732F]/10 text-[#5C732F]">
-                <PackageCheck className="h-4 w-4 sm:h-5 sm:w-5" />
-              </div>
-              <p className="font-heading text-lg font-extrabold text-[#3E4F1E] sm:text-3xl">
-                {loading ? (
-                  "—"
-                ) : (
-                  <AnimatedCounter
-                    value={stats.currentStockKg}
-                    decimals={stats.currentStockKg % 1 !== 0 ? 1 : 0}
-                    suffix=" kg"
-                  />
-                )}
-              </p>
-              <p className="mt-0.5 text-[9px] sm:text-xs font-bold uppercase tracking-wider text-[#5C732F]">
-                In Stock
+              <p className="mt-0.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5C732F]">
+                Total Contributors
               </p>
             </div>
           </div>
@@ -343,8 +322,8 @@ export default function HomePage() {
               {topThree[1] && (
                 <div className="order-2 md:order-1 rounded-3xl border border-[#5C732F]/20 bg-white p-5 shadow-sm">
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-700 font-heading font-bold text-sm">
-                      #2
+                    <span className="inline-flex items-center gap-1 rounded-xl bg-slate-100 px-2.5 py-1 text-slate-700 font-heading font-extrabold text-xs">
+                      2nd Place
                     </span>
                     <Medal className="h-6 w-6 text-slate-400" />
                   </div>
@@ -353,7 +332,7 @@ export default function HomePage() {
                   </h3>
                   <p className="text-xs text-slate-500">{topThree[1].place}</p>
                   <div className="mt-3 flex items-baseline justify-between border-t border-slate-100 pt-2.5">
-                    <span className="text-xs text-slate-500">Contributed</span>
+                    <span className="text-xs text-slate-500">Quantity</span>
                     <span className="font-heading text-xl font-extrabold text-[#5C732F]">
                       {topThree[1].totalKg} kg
                     </span>
@@ -364,10 +343,10 @@ export default function HomePage() {
               {topThree[0] && (
                 <div className="order-1 md:order-2 relative rounded-3xl border-2 border-[#E8B838] bg-[#5C732F] p-6 text-white shadow-lg">
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[#E8B838] px-3.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#2D3B14]">
-                    Top Donor
+                    1st Place • Top Donor
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#E8B838] text-[#2D3B14] font-heading font-extrabold">
+                    <span className="inline-flex items-center gap-1 rounded-xl bg-[#E8B838] px-2.5 py-1 text-[#2D3B14] font-heading text-xs font-extrabold">
                       #1
                     </span>
                     <Crown className="h-7 w-7 text-[#F2C94C]" />
@@ -377,7 +356,7 @@ export default function HomePage() {
                   </h3>
                   <p className="text-xs text-[#F3EED6]/80">{topThree[0].place}</p>
                   <div className="mt-4 flex items-baseline justify-between border-t border-white/15 pt-3">
-                    <span className="text-xs text-[#F3EED6]/80">Contributed</span>
+                    <span className="text-xs text-[#F3EED6]/80">Quantity</span>
                     <span className="font-heading text-2xl font-extrabold text-[#F2C94C]">
                       {topThree[0].totalKg} kg
                     </span>
@@ -388,8 +367,8 @@ export default function HomePage() {
               {topThree[2] && (
                 <div className="order-3 rounded-3xl border border-[#E8B838]/40 bg-white p-5 shadow-sm">
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-700 font-heading font-bold text-sm">
-                      #3
+                    <span className="inline-flex items-center gap-1 rounded-xl bg-amber-50 px-2.5 py-1 text-amber-700 font-heading font-extrabold text-xs">
+                      3rd Place
                     </span>
                     <Medal className="h-6 w-6 text-amber-600" />
                   </div>
@@ -398,7 +377,7 @@ export default function HomePage() {
                   </h3>
                   <p className="text-xs text-slate-500">{topThree[2].place}</p>
                   <div className="mt-3 flex items-baseline justify-between border-t border-slate-100 pt-2.5">
-                    <span className="text-xs text-slate-500">Contributed</span>
+                    <span className="text-xs text-slate-500">Quantity</span>
                     <span className="font-heading text-xl font-extrabold text-[#5C732F]">
                       {topThree[2].totalKg} kg
                     </span>
