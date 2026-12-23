@@ -734,7 +734,7 @@ export default function DonatePage() {
                   min={0}
                   value={extraDonation}
                   onChange={(e) => setExtraDonation(e.target.value)}
-                  placeholder="Enter extra donation amount"
+                  placeholder="For donation amount"
                   className="w-full bg-transparent text-base sm:text-sm font-semibold text-[#2D3B14] outline-none"
                 />
               </div>
