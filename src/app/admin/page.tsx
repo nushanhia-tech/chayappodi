@@ -148,6 +148,7 @@ export default function AdminPage() {
 
   const loadAll = useCallback(async () => {
     setLoadingData(true);
+    setActionError("");
     try {
       const [o, s, st] = await Promise.all([
         fetchOrders(),
@@ -162,6 +163,10 @@ export default function AdminPage() {
       setUpiId(st.upi_id);
       setMerchantName(st.merchant_name);
       setCarouselImages(st.carousel_images);
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "Failed to load programme data."
+      );
     } finally {
       setLoadingData(false);
     }
@@ -170,12 +175,16 @@ export default function AdminPage() {
   useEffect(() => {
     let active = true;
     async function checkAuth() {
-      const pinOk =
-        typeof window !== "undefined" &&
-        sessionStorage.getItem("chayappodi_admin") === "1";
-      if (pinOk) {
-        await Promise.resolve();
-        if (active) setAuthenticated(true);
+      try {
+        const pinOk =
+          typeof window !== "undefined" &&
+          window.sessionStorage.getItem("chayappodi_admin") === "1";
+        if (pinOk) {
+          await Promise.resolve();
+          if (active) setAuthenticated(true);
+        }
+      } catch {
+        // Ignore storage restrictions in mobile in-app browsers
       }
     }
     checkAuth();
@@ -197,14 +206,21 @@ export default function AdminPage() {
 
   async function getActiveAdminPin(): Promise<string> {
     try {
-      const st = await fetchSettings();
-      if (st.admin_pin) return st.admin_pin;
+      const st = await Promise.race([
+        fetchSettings(),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 5000)),
+      ]);
+      if (st?.admin_pin) return st.admin_pin;
     } catch {
-      // ignore
+      // ignore network/timeout errors and fall back
     }
-    if (typeof window !== "undefined") {
-      const localPin = localStorage.getItem("chayappodi_admin_pin");
-      if (localPin) return localPin;
+    try {
+      if (typeof window !== "undefined") {
+        const localPin = window.localStorage.getItem("chayappodi_admin_pin");
+        if (localPin) return localPin;
+      }
+    } catch {
+      // ignore storage restrictions
     }
     return process.env.NEXT_PUBLIC_ADMIN_PIN || "2026";
   }
@@ -219,8 +235,18 @@ export default function AdminPage() {
         setAuthError("Invalid Admin Password / PIN.");
         return;
       }
-      sessionStorage.setItem("chayappodi_admin", "1");
+      try {
+        if (typeof window !== "undefined") {
+          window.sessionStorage.setItem("chayappodi_admin", "1");
+        }
+      } catch {
+        // Ignore storage restrictions in mobile in-app browsers
+      }
       setAuthenticated(true);
+    } catch (err) {
+      setAuthError(
+        err instanceof Error ? err.message : "Unable to sign in. Please try again."
+      );
     } finally {
       setAuthLoading(false);
     }
@@ -274,7 +300,11 @@ export default function AdminPage() {
   }
 
   async function handleLogout() {
-    sessionStorage.removeItem("chayappodi_admin");
+    try {
+      window.sessionStorage.removeItem("chayappodi_admin");
+    } catch {
+      // ignore
+    }
     setAuthenticated(false);
   }
 
@@ -543,7 +573,7 @@ export default function AdminPage() {
           animate={{ opacity: 1, scale: 1 }}
           className="mx-auto mt-10 max-w-3xl"
         >
-          <div className="grid grid-cols-3 gap-4 sm:gap-7">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-7">
             {(
               [
                 { id: "dashboard", label: "Dashboard", icon: LayoutGrid, tilt: -4 },

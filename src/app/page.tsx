@@ -104,12 +104,12 @@ export default function HomePage() {
         />
 
         {/* Top Bar: Subtle Track icon + Admin icon at top-right */}
-        <div className="relative z-20 mx-auto flex w-full max-w-5xl items-center justify-end gap-2">
+        <div className="relative z-30 mx-auto flex w-full max-w-5xl items-center justify-end gap-2.5">
           <Link
             href="/track"
             title="Track Order"
             aria-label="Track Order"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-[#5C732F]/25 bg-white/80 text-[#5C732F] shadow-sm backdrop-blur-sm hover:bg-[#5C732F] hover:text-white transition"
+            className="flex h-10 w-10 touch-manipulation items-center justify-center rounded-full border border-[#5C732F]/30 bg-white/90 text-[#5C732F] shadow-sm backdrop-blur-sm hover:bg-[#5C732F] hover:text-white active:scale-95 transition"
           >
             <PackageSearch className="h-4 w-4" />
           </Link>
@@ -117,7 +117,7 @@ export default function HomePage() {
             href="/admin"
             title="Admin Portal"
             aria-label="Admin Portal"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-[#5C732F]/25 bg-white/80 text-[#5C732F] shadow-sm backdrop-blur-sm hover:bg-[#5C732F] hover:text-white transition"
+            className="flex h-10 w-10 touch-manipulation items-center justify-center rounded-full border border-[#5C732F]/30 bg-white/90 text-[#5C732F] shadow-sm backdrop-blur-sm hover:bg-[#5C732F] hover:text-white active:scale-95 transition"
           >
             <ShieldCheck className="h-4 w-4" />
           </Link>
